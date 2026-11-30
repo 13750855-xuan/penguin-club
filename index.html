@@ -330,7 +330,6 @@ document.addEventListener('wheel', function(e) { if (e.ctrlKey) e.preventDefault
   }
   .account-menu-item:hover { background: rgba(255,255,255,0.08); }
 
-  /* 跑馬燈飄屏樣式（每則最多 5 秒、依序播放） */
   .jackpot-marquee-bar {
     display: none; align-items: center; gap: 8px; padding: 8px 12px; border-radius: 12px;
     background: linear-gradient(90deg, rgba(251, 191, 36, 0.34), rgba(244, 63, 94, 0.34), rgba(139, 92, 246, 0.34));
@@ -414,6 +413,10 @@ document.addEventListener('wheel', function(e) { if (e.ctrlKey) e.preventDefault
 
   .room-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 6px; gap: 6px; flex-wrap: wrap; }
   .room-name { font-size: 13px; font-weight: 800; display: flex; align-items: center; gap: 6px; }
+  .room-onmic-pill {
+    font-size: 10px; font-weight: 900; padding: 2px 8px; border-radius: 999px;
+    background: rgba(16, 185, 129, 0.22); border: 1px solid #34d399; color: #6ee7b7;
+  }
   .room-announcement-bar {
     background: linear-gradient(90deg, rgba(251, 191, 36, 0.16), rgba(139, 92, 246, 0.16));
     border: 1px solid rgba(251, 191, 36, 0.42);
@@ -423,17 +426,20 @@ document.addEventListener('wheel', function(e) { if (e.ctrlKey) e.preventDefault
 
   .host-mic-row { display: flex; justify-content: center; margin-bottom: 8px; }
   .host-mic-slot {
-    width: 112px; background: linear-gradient(135deg, rgba(251, 191, 36, 0.16), rgba(139, 92, 246, 0.22));
+    width: 116px; background: linear-gradient(135deg, rgba(251, 191, 36, 0.16), rgba(139, 92, 246, 0.22));
     border: 1.5px solid var(--gold-hi); border-radius: 14px; padding: 7px 6px;
     text-align: center; cursor: pointer; box-shadow: 0 4px 14px rgba(251, 191, 36, 0.2);
   }
   .host-mic-slot.occupied { background: linear-gradient(135deg, rgba(251, 191, 36, 0.26), rgba(244, 63, 94, 0.22)); }
+  .host-mic-slot.self-onmic { border-color: #34d399; box-shadow: 0 0 14px rgba(52, 211, 153, 0.55); }
   .host-mic-slot.speaking .mic-avatar { border-color: #34d399; box-shadow: 0 0 12px rgba(52, 211, 153, 0.8); }
   .host-mic-badge { font-size: 9px; font-weight: 900; color: #fef08a; background: rgba(15, 23, 42, 0.72); border-radius: 999px; padding: 1px 6px; display: inline-block; margin-bottom: 3px; }
+  .onmic-state-tag { font-size: 9px; font-weight: 900; color: #6ee7b7; background: rgba(16, 185, 129, 0.24); border: 1px solid rgba(52, 211, 153, 0.6); border-radius: 999px; padding: 1px 5px; display: inline-block; margin-top: 2px; }
 
   .mic-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
   .mic-slot { background: var(--card-sub); border: 1px solid var(--glass-border); border-radius: 12px; padding: 7px 4px; text-align: center; cursor: pointer; }
   .mic-slot.occupied { border-color: var(--accent); background: rgba(139, 92, 246, 0.14); }
+  .mic-slot.self-onmic { border-color: #34d399; background: rgba(16, 185, 129, 0.18); box-shadow: 0 0 12px rgba(52, 211, 153, 0.35); }
   .mic-avatar { width: 38px; height: 38px; border-radius: 50%; margin: 0 auto 4px; background: rgba(255,255,255,0.06); border: 1.5px solid var(--glass-border-strong); display: flex; align-items: center; justify-content: center; font-size: 18px; overflow: hidden; }
   .mic-slot.speaking .mic-avatar { border-color: #34d399; box-shadow: 0 0 10px rgba(52, 211, 153, 0.65); }
   .mic-nick { font-size: 10px; font-weight: 700; color: var(--text-sub); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
@@ -844,7 +850,10 @@ document.addEventListener('wheel', function(e) { if (e.ctrlKey) e.preventDefault
       <div class="glass-card fullscreen-menu-card" id="maji-expanded-card" style="display:none;">
         <div class="game-head">
           <div class="game-title">🐧 企鵝的麻吉</div>
-          <button class="mini-chip gold" onclick="collapseMajiMenu()">關閉此選單</button>
+          <div style="display:flex;gap:5px;">
+            <button class="mini-chip" onclick="forceRefreshPlatformRecords()">🔄 刷新紀錄</button>
+            <button class="mini-chip gold" onclick="collapseMajiMenu()">關閉此選單</button>
+          </div>
         </div>
         <div class="sub-tab-row">
           <button class="sub-tab-btn active" id="subtab-wheel-btn" onclick="switchMajiSubTab('wheel')">🎡 海洋轉盤</button>
@@ -910,6 +919,7 @@ document.addEventListener('wheel', function(e) { if (e.ctrlKey) e.preventDefault
         <div class="section-title">
           <span>⭐ 語音房主頁 · 收藏的語音房間</span>
           <div style="display:flex;gap:5px;flex-wrap:wrap;">
+            <button class="mini-chip" onclick="forceRefreshPlatformRecords()">🔄 刷新</button>
             <button class="mini-chip" onclick="openAllRoomsBrowseModal()">🔍 探索房間</button>
             <button class="mini-chip gold" onclick="createPrivateRoom()">＋ 建立房間</button>
           </div>
@@ -921,7 +931,7 @@ document.addEventListener('wheel', function(e) { if (e.ctrlKey) e.preventDefault
       <div class="glass-card full-room-card" id="active-room-card" style="display:none;">
         <div>
           <div class="room-header">
-            <div class="room-name">🌊 <span id="current-room-title">星河海洋大廳</span></div>
+            <div class="room-name">🌊 <span id="current-room-title">星河海洋大廳</span> <span id="room-onmic-status-pill" class="room-onmic-pill" style="display:none;">已上麥</span></div>
             <div style="display:flex;gap:5px;flex-wrap:wrap;">
               <button class="mini-chip" id="toggle-fav-room-btn" onclick="toggleFavoriteCurrentRoom()">☆ 收藏</button>
               <button class="mini-chip gold" id="set-room-notice-btn" style="display:none;" onclick="openSetRoomAnnouncementModal()">📢 設公告</button>
@@ -953,6 +963,7 @@ document.addEventListener('wheel', function(e) { if (e.ctrlKey) e.preventDefault
         <div class="section-title">
           <span>📣 官方通知（置頂）</span>
           <div style="display:flex;gap:5px;flex-wrap:wrap;">
+            <button class="mini-chip" onclick="forceRefreshPlatformRecords()">🔄 刷新</button>
             <button class="mini-chip gold" id="admin-edit-official-btn" style="display:none;" onclick="openAdminOfficialCenterModal()">✍️ 管理員發布/改公告</button>
             <button class="mini-chip" id="dnd-official-btn" onclick="toggleDnd('official')">🔔 通知中</button>
           </div>
@@ -988,7 +999,7 @@ document.addEventListener('wheel', function(e) { if (e.ctrlKey) e.preventDefault
     <section id="panel-gifts" class="tab-panel">
       <div class="glass-card">
         <div class="section-title"><span>🎁 夢幻海洋禮物牆</span></div>
-        <div style="font-size:11px;color:var(--text-muted);margin-bottom:8px;">點擊禮物可送給好友或自己（計入💎財富等級與🌹魅力積分；送出超過 50 萬禮物一律全服跑馬燈飄屏）</div>
+        <div style="font-size:11px;color:var(--text-muted);margin-bottom:8px;">點擊禮物可送給好友或自己（計入💎財富等級與🌹魅力積分；送出超過 50 萬禮物全服跑馬燈飄屏 5 秒）</div>
         <div class="gift-grid" id="gift-grid"></div>
       </div>
     </section>
@@ -1046,12 +1057,14 @@ document.addEventListener('wheel', function(e) { if (e.ctrlKey) e.preventDefault
 
 <script>
 const DEFAULT_FIREBASE_URL = 'https://penguin-club-c1401-default-rtdb.firebaseio.com';
-const STORAGE_KEY = 'penguin_club_v20_2';
-const SYNC_CHANNEL = 'penguin_club_realtime_sync_v20_2';
+const STORAGE_KEY = 'penguin_club_v20_3';
+const SYNC_CHANNEL = 'penguin_club_realtime_sync_v20_3';
 const INITIAL_DIAMONDS = 1000000;
 const ROUND_SECONDS = 15;
+const ROUND_EPOCH_MS = 1735689600000;
 const MARQUEE_MAX_MS = 5000;
 const MAX_HISTORY_RECORDS = 50;
+const OVER_500K_GIFT_THRESHOLD = 500000;
 const ADMIN_IDS = new Set(['100001', '100002', '100003']);
 const ADMIN_DEFAULT_NAMES = {
   '100001': '小企鵝一號',
@@ -1297,6 +1310,99 @@ function getDefaultNickForId(id, fallback = '') {
   return fallback || ('玩家_' + k);
 }
 
+/* ==================== 同步輪次與 deterministic 開獎演算法 ==================== */
+function getGlobalCycleInfo(nowMs = Date.now()) {
+  const elapsedSec = Math.max(0, Math.floor((nowMs - ROUND_EPOCH_MS) / 1000));
+  const cycleIndex = Math.floor(elapsedSec / ROUND_SECONDS) + 1;
+  const secInCycle = elapsedSec % ROUND_SECONDS;
+  const remainingSec = Math.max(1, ROUND_SECONDS - secInCycle);
+  return { cycleIndex, remainingSec };
+}
+
+function seededUnitFloat(seedNum) {
+  let x = (Number(seedNum || 1) | 0) ^ 0x9e3779b9;
+  x = Math.imul(x ^ (x >>> 16), 0x85ebca6b);
+  x = Math.imul(x ^ (x >>> 13), 0xc2b2ae35);
+  x = (x ^ (x >>> 16)) >>> 0;
+  return x / 4294967296;
+}
+
+function computeDeterministicRoundOutcome(roundNum, specialGroupProbs) {
+  const rNum = Math.max(1, Number(roundNum || 1));
+  const probs = specialGroupProbs || { fish: 12, boss: 6 };
+  const bossP = Number(probs.boss || 6);
+  const fishP = Number(probs.fish || 12);
+
+  const fSpecial = seededUnitFloat(rNum * 7919 + 17);
+  const fChoice = seededUnitFloat(rNum * 104729 + 73);
+  const fCount = seededUnitFloat(rNum * 224737 + 131);
+
+  const rollSpecial = fSpecial * 100;
+  let winningIds = [];
+  let histIcon = '🐠';
+  let histLabel = '🐠';
+  let primaryWinner = ANIMALS[0];
+
+  if (rollSpecial < bossP) {
+    const bossPool = [4, 5, 6, 7];
+    const idx = Math.floor(fChoice * bossPool.length) % bossPool.length;
+    const pickedBossId = bossPool[idx];
+    winningIds = [pickedBossId];
+    primaryWinner = ANIMALS[pickedBossId];
+    histIcon = '👑';
+    histLabel = '👑 霸主(' + primaryWinner.name + ')';
+  } else if (rollSpecial < bossP + fishP) {
+    const pool = [0, 1, 2, 3, 4];
+    const count = 2 + (Math.floor(fCount * 2) % 2);
+    const startIdx = Math.floor(fChoice * pool.length) % pool.length;
+    const picked = [];
+    for (let k = 0; k < count; k++) {
+      picked.push(pool[(startIdx + k) % pool.length]);
+    }
+    winningIds = picked;
+    primaryWinner = ANIMALS[picked[0]];
+    histIcon = '🐟';
+    histLabel = '🐟 魚群(' + picked.map(id => ANIMALS[id].name).join('+') + ')';
+  } else {
+    const totalW = ANIMALS.reduce((s, a) => s + a.weight, 0);
+    let r = fChoice * totalW;
+    let chosen = ANIMALS[0];
+    for (const a of ANIMALS) {
+      r -= a.weight;
+      if (r <= 0) { chosen = a; break; }
+    }
+    winningIds = [chosen.id];
+    primaryWinner = chosen;
+    histIcon = chosen.emoji;
+    histLabel = chosen.emoji;
+  }
+
+  return {
+    round: rNum,
+    winningIds,
+    primaryWinner,
+    icon: histIcon,
+    label: histLabel,
+    animalId: primaryWinner.id
+  };
+}
+
+function buildSyncedHistoryUpTo(targetRound, specialGroupProbs) {
+  const safeTarget = Math.max(2, Number(targetRound || 2));
+  const startRound = Math.max(1, safeTarget - MAX_HISTORY_RECORDS);
+  const list = [];
+  for (let r = safeTarget - 1; r >= startRound; r--) {
+    const out = computeDeterministicRoundOutcome(r, specialGroupProbs);
+    list.push({
+      round: out.round,
+      animalId: out.animalId,
+      icon: out.icon,
+      label: out.label
+    });
+  }
+  return list.slice(0, MAX_HISTORY_RECORDS);
+}
+
 function createEmptyUserRecord(id = '', nick = '', password = '') {
   const nowTs = Date.now();
   const pwd = password || (isAdminAccount(id) ? DEFAULT_ADMIN_PWD : '');
@@ -1330,6 +1436,7 @@ function ensureAdminSeedPlayers(playersMap) {
 
 function createDefaultState() {
   const nowTs = Date.now();
+  const cycle = getGlobalCycleInfo(nowTs);
   const players = {};
   ensureAdminSeedPlayers(players);
   return {
@@ -1355,14 +1462,14 @@ function createDefaultState() {
     relIcons: { lover: '', bestie: '', close: '', parent: '', mentor: '' },
     specialGroupProbs: { fish: 12, boss: 6 },
     selectedChip: 50, currentBets: {}, lastBets: {},
-    roundIndex: 1, countdown: ROUND_SECONDS, isSpinning: false,
-    history: [{ round: 1, animalId: 0, icon: '🐠', label: '🐠' }],
+    roundIndex: cycle.cycleIndex, countdown: cycle.remainingSec, isSpinning: false,
+    history: buildSyncedHistoryUpTo(cycle.cycleIndex, { fish: 12, boss: 6 }),
     hostMics: [],
     mics: Array.from({ length: 8 }, (_, i) => ({ slot: i + 1, roomId: 'r_official', id: '', nick: '', avatar: '', avatarImg: '', isSelf: false, speaking: false })),
     micOn: false, currentRoom: '星河海洋大廳', currentRoomOwnerId: 'official',
     rooms: [{ id: 'r_official', name: '星河海洋大廳', ownerId: 'official', host: '企鵝官方', announcement: '歡迎來到星河海洋大廳，請遵守友善交友規範！', online: 1, isOfficial: true, password: '' }],
     friends: [], friendRequests: [],
-    officialNotices: [{ id: 'off_init_1', title: '系統公告', text: '歡迎來到《企鵝的麻吉》！每人起始享有 100 萬鑽石，送出超過 50 萬禮物一律全服跑馬燈飄屏。', ts: nowTs }],
+    officialNotices: [{ id: 'off_init_1', title: '系統公告', text: '歡迎來到《企鵝的麻吉》！每人起始享有 100 萬鑽石，送出超過 50 萬禮物一律全服跑馬燈飄屏 5 秒。', ts: nowTs }],
     chats: [],
     marqueeEvents: [],
     _seenMarqueeIds: [],
@@ -1461,11 +1568,11 @@ function triggerJackpotMarquee(text, opts = {}) {
   addChat('全服飄屏', '系統播報', text, { roomId: state.activeRoomId || 'r_official', isNotice: true });
 }
 
-function triggerOver500kGiftFloatBanner(senderNick, receiverNick, giftName, totalPrice) {
-  if (Number(totalPrice || 0) > 500000) {
-    const bannerText = `🌟 全服飄屏！玩家【${senderNick}】送給【${receiverNick}】禮物「${giftName}」（總價值 💎${formatNum(totalPrice)}）！`;
-    triggerJackpotMarquee(bannerText);
-    pushOfficialNotice('50萬以上豪禮飄屏', bannerText);
+function triggerOver500kGiftFloatBanner(senderNick, receiverNick, giftDesc, totalPrice) {
+  if (Number(totalPrice || 0) > OVER_500K_GIFT_THRESHOLD) {
+    const bannerText = `🎁 全服飄屏！玩家【${senderNick}】送給【${receiverNick}】${giftDesc}（價值 💎${formatNum(totalPrice)}）！`;
+    enqueueMarqueeBanner(bannerText, { ts: Date.now() });
+    addChat('全服飄屏', '系統播報', bannerText, { roomId: state.activeRoomId || 'r_official', isNotice: true });
   }
 }
 
@@ -1566,8 +1673,11 @@ function loadState() {
     if (!Array.isArray(m.marqueeEvents)) m.marqueeEvents = [];
     if (!Array.isArray(m._seenMarqueeIds)) m._seenMarqueeIds = [];
     if (!m._lastSeenRechargeTs) m._lastSeenRechargeTs = 0;
-    if (Array.isArray(m.history)) m.history = m.history.slice(0, MAX_HISTORY_RECORDS);
-    m.countdown = Math.min(ROUND_SECONDS, Math.max(1, Number(m.countdown || ROUND_SECONDS)));
+
+    const curCycle = getGlobalCycleInfo(Date.now());
+    m.roundIndex = curCycle.cycleIndex;
+    m.countdown = curCycle.remainingSec;
+    m.history = buildSyncedHistoryUpTo(curCycle.cycleIndex, m.specialGroupProbs);
     return m;
   } catch (e) {
     return createDefaultState();
@@ -1793,6 +1903,7 @@ function syncAllPlayerData() {
     dndOfficial: Boolean(state.user.dndOfficial),
     unreadFriendsCount: Number(state.user.unreadFriendsCount || 0),
     unreadOfficialCount: Number(state.user.unreadOfficialCount || 0),
+    officialNotices: cloneSnapshot((state.officialNotices || []).slice(-80)),
     currentBets: cloneSnapshot(state.currentBets || {}),
     lastBets: cloneSnapshot(state.lastBets || {}),
     currentRoomId: state.inVoiceRoom ? (state.activeRoomId || 'r_official') : '',
@@ -1888,6 +1999,19 @@ function mergeFriendListsWithMsgs(localList, remoteList, currentUserId) {
   return Array.from(map.values());
 }
 
+function mergePersonalOfficialNotices(localNotices, remoteNotices) {
+  const map = new Map();
+  (Array.isArray(localNotices) ? localNotices : []).forEach(n => {
+    if (n && n.id) map.set(n.id, cloneSnapshot(n));
+  });
+  (Array.isArray(remoteNotices) ? remoteNotices : []).forEach(n => {
+    if (n && n.id && !map.has(n.id)) {
+      map.set(n.id, cloneSnapshot(n));
+    }
+  });
+  return Array.from(map.values()).sort((a, b) => (a.ts || 0) - (b.ts || 0)).slice(-80);
+}
+
 async function pushCloudNodes() {
   const fbRoot = getFirebaseRootUrl();
   if (!fbRoot || _cloudBusy || !state.isAuthenticated || !state.user.id) return;
@@ -1916,7 +2040,6 @@ async function pushCloudNodes() {
       mics: state.mics,
       chats: state.chats.slice(-120),
       stickers: state.stickers.slice(-60),
-      officialNotices: state.officialNotices.slice(-80),
       marqueeEvents: (state.marqueeEvents || []).slice(-30),
       history: state.history.slice(0, MAX_HISTORY_RECORDS),
       roundIndex: state.roundIndex,
@@ -1953,6 +2076,11 @@ function mergeRemoteCloudData(remote) {
   if (!remote || typeof remote !== 'object') return false;
   let changed = false;
 
+  if (remote.specialGroupProbs && JSON.stringify(state.specialGroupProbs) !== JSON.stringify(remote.specialGroupProbs)) {
+    state.specialGroupProbs = cloneSnapshot(remote.specialGroupProbs);
+    changed = true;
+  }
+
   if (remote.players && typeof remote.players === 'object') {
     Object.keys(remote.players).forEach(pid => {
       const rUser = remote.players[pid];
@@ -1972,6 +2100,20 @@ function mergeRemoteCloudData(remote) {
         state.friends = mergedFriends;
         state.friendRequests = Array.from(reqMap.values());
 
+        if (Array.isArray(rUser.officialNotices) && rUser.officialNotices.length) {
+          const oldOffIds = new Set((state.officialNotices || []).map(n => n.id));
+          const mergedOff = mergePersonalOfficialNotices(state.officialNotices, rUser.officialNotices);
+          if (JSON.stringify(mergedOff) !== JSON.stringify(state.officialNotices)) {
+            state.officialNotices = mergedOff;
+            const addedOff = mergedOff.filter(n => !oldOffIds.has(n.id));
+            if (addedOff.length) {
+              const lastAdded = addedOff[addedOff.length - 1];
+              notifyIncomingMessage('official', lastAdded.title || '官方通知', lastAdded.text);
+              changed = true;
+            }
+          }
+        }
+
         const localUpdated = Number((state.players[pid] && state.players[pid].updatedAt) || 0);
         const remoteUpdated = Number(rUser.updatedAt || 0);
         if (remoteUpdated > localUpdated) {
@@ -1981,19 +2123,20 @@ function mergeRemoteCloudData(remote) {
           const keepRoomId = state.activeRoomId;
           const keepFriends = state.friends;
           const keepReqs = state.friendRequests;
+          const keepOffNotices = state.officialNotices;
           state.user = Object.assign(createEmptyUserRecord(pid, '', ''), cloneSnapshot(rUser));
           checkAndUnlockBadgeTasksForRec(state.user, true);
           state.inVoiceRoom = keepInRoom;
           state.activeRoomId = keepRoomId;
           state.friends = keepFriends;
           state.friendRequests = keepReqs;
+          state.officialNotices = keepOffNotices;
           state.backpack = Array.isArray(state.user.backpack) ? cloneSnapshot(state.user.backpack) : [];
           if (nextDiamonds > prevDiamonds) {
             const added = nextDiamonds - prevDiamonds;
-            const sysMsg = `💎 系統通知：管理員已為你的帳號增加 +💎${formatNum(added)} 鑽石！`;
+            const sysMsg = `💎 個人官方通知：管理員已為你的帳號增加 +💎${formatNum(added)} 鑽石！`;
             showToast(sysMsg);
-            pushOfficialNotice('💎 官方充鑽系統通知', sysMsg, 'off_rch_' + remoteUpdated);
-            enqueueMarqueeBanner(sysMsg, { id: 'mq_rch_' + remoteUpdated, targetUid: pid, ts: remoteUpdated });
+            pushOfficialNotice('💎 個人充鑽通知', sysMsg, 'off_rch_' + remoteUpdated);
           }
           changed = true;
         }
@@ -2013,18 +2156,12 @@ function mergeRemoteCloudData(remote) {
     handleIncomingMarqueeEvents(state.marqueeEvents);
   }
 
-  const arraysToSync = ['leaderboard', 'customGames', 'rooms', 'hostMics', 'mics', 'chats', 'stickers', 'officialNotices', 'history', 'gifts', 'nobilityTiers', 'blindboxes', 'shopItems', 'adminLogs'];
+  const arraysToSync = ['leaderboard', 'customGames', 'rooms', 'hostMics', 'mics', 'chats', 'stickers', 'gifts', 'nobilityTiers', 'blindboxes', 'shopItems', 'adminLogs'];
   arraysToSync.forEach(key => {
     if (Array.isArray(remote[key]) && JSON.stringify(state[key]) !== JSON.stringify(remote[key])) {
       if (key === 'mics' || key === 'hostMics') {
         state[key] = remote[key].map(m => Object.assign({}, m, { isSelf: Boolean(state.isAuthenticated && m.id === state.user.id) }));
-      } else if (key === 'history') {
-        state.history = cloneSnapshot(remote.history).slice(0, MAX_HISTORY_RECORDS);
       } else {
-        if (key === 'officialNotices' && state.isAuthenticated && remote.officialNotices.length > (state.officialNotices || []).length) {
-          const latest = remote.officialNotices[remote.officialNotices.length - 1];
-          if (latest && latest.text) notifyIncomingMessage('official', latest.title || '官方通知', latest.text);
-        }
         state[key] = cloneSnapshot(remote[key]);
       }
       changed = true;
@@ -2035,13 +2172,19 @@ function mergeRemoteCloudData(remote) {
     state.officialPinnedAnnouncement = remote.officialPinnedAnnouncement;
     changed = true;
   }
-  if (typeof remote.roundIndex === 'number' && remote.roundIndex > state.roundIndex && !state.isSpinning) {
-    state.roundIndex = remote.roundIndex;
-    state.countdown = ROUND_SECONDS;
+  if (remote.relIcons && JSON.stringify(state.relIcons) !== JSON.stringify(remote.relIcons)) { state.relIcons = cloneSnapshot(remote.relIcons); changed = true; }
+
+  const curCycle = getGlobalCycleInfo(Date.now());
+  const syncedHist = buildSyncedHistoryUpTo(curCycle.cycleIndex, state.specialGroupProbs);
+  if (state.roundIndex !== curCycle.cycleIndex && !state.isSpinning) {
+    state.roundIndex = curCycle.cycleIndex;
+    state.countdown = curCycle.remainingSec;
     changed = true;
   }
-  if (remote.relIcons && JSON.stringify(state.relIcons) !== JSON.stringify(remote.relIcons)) { state.relIcons = cloneSnapshot(remote.relIcons); changed = true; }
-  if (remote.specialGroupProbs && JSON.stringify(state.specialGroupProbs) !== JSON.stringify(remote.specialGroupProbs)) { state.specialGroupProbs = cloneSnapshot(remote.specialGroupProbs); changed = true; }
+  if (JSON.stringify(state.history) !== JSON.stringify(syncedHist)) {
+    state.history = syncedHist;
+    changed = true;
+  }
 
   if (changed) {
     syncUserToLeaderboard();
@@ -2067,6 +2210,16 @@ async function pullCloudOnce() {
   } catch (e) {}
 }
 
+function forceRefreshPlatformRecords() {
+  syncAllPlayerData();
+  syncUserToLeaderboard();
+  renderAll();
+  if (getFirebaseRootUrl()) {
+    pullCloudOnce();
+  }
+  showToast('已即時刷新平台紀錄');
+}
+
 function saveState(pushCloud = true) {
   try {
     syncAllPlayerData();
@@ -2085,7 +2238,10 @@ if (bc) {
   };
 }
 
-setInterval(() => { if (getFirebaseRootUrl()) pullCloudOnce(); }, 900);
+setInterval(() => { if (getFirebaseRootUrl()) pullCloudOnce(); }, 450);
+document.addEventListener('visibilitychange', () => { if (!document.hidden && getFirebaseRootUrl()) pullCloudOnce(); });
+window.addEventListener('focus', () => { if (getFirebaseRootUrl()) pullCloudOnce(); });
+window.addEventListener('online', () => { if (getFirebaseRootUrl()) pullCloudOnce(); });
 
 window.addEventListener('pagehide', () => {
   if (!state.isAuthenticated || !state.user.id) return;
@@ -2210,6 +2366,7 @@ function pushOfficialNotice(title, text, customId = '') {
   if (!state.user.dndOfficial || document.hidden) showToast(`📣 官方通知：${text}`);
 }
 
+/* 充鑽通知僅在玩家個人官方通知中心通知、不發全服通知 */
 function applyOfficialDiamondRecharge(targetUid, amount, adminLabel = '') {
   const amt = Number(amount || 0);
   if (!targetUid || !amt) return;
@@ -2225,19 +2382,26 @@ function applyOfficialDiamondRecharge(targetUid, amount, adminLabel = '') {
   if (amt > 0) {
     const targetNick = targetRec.nick || getDefaultNickForId(targetUid);
     const noticeId = 'rch_' + nowTs + '_' + Math.random().toString(36).slice(2, 5);
-    const sysAlertText = `💎 系統通知：管理員已為【${targetNick} (${targetUid})】增加 +💎${formatNum(amt)} 鑽石！`;
-    const marqueeText = `💎 官方充鑽跑馬燈！恭喜【${targetNick}】獲得管理員充鑽 +💎${formatNum(amt)} 鑽石！`;
-
-    enqueueMarqueeBanner(marqueeText, { id: 'mq_' + noticeId, targetUid, ts: nowTs });
+    const personalNoticeText = `💎 個人官方通知：管理員已為你的帳號增加 +💎${formatNum(amt)} 鑽石！`;
 
     if (isSelf) {
       state._lastSeenRechargeTs = nowTs;
-      showToast(sysAlertText);
+      pushOfficialNotice('💎 個人官方通知中心', personalNoticeText, noticeId);
+      showToast(personalNoticeText);
+    } else {
+      targetRec.officialNotices = targetRec.officialNotices || [];
+      targetRec.officialNotices.push({
+        id: noticeId,
+        title: '💎 個人官方通知中心',
+        text: personalNoticeText,
+        ts: nowTs
+      });
+      if (targetRec.officialNotices.length > 80) targetRec.officialNotices.shift();
+      targetRec.unreadOfficialCount = Number(targetRec.unreadOfficialCount || 0) + 1;
     }
 
-    pushOfficialNotice('💎 官方充鑽系統通知', sysAlertText, noticeId);
     if (adminLabel) {
-      recordAdminLog(`${adminLabel}：為 ${targetNick} (${targetUid}) 充鑽 +${amt}`);
+      recordAdminLog(`${adminLabel}：為 ${targetNick} (${targetUid}) 充鑽 +${amt}（僅通知該玩家個人官方通知中心）`);
     }
   } else if (adminLabel) {
     recordAdminLog(`${adminLabel}：調整 ${targetRec.nick || targetUid} (${targetUid}) 鑽石 ${amt}`);
@@ -2584,7 +2748,7 @@ function openHallAdminMemberTitleDiamondMenu() {
     </div>
 
     <div class="list-item" style="flex-direction:column;align-items:stretch;">
-      <div style="font-size:11px;font-weight:900;color:var(--gold-hi);margin-bottom:4px;">💎 鑽石管理 / 官方充鑽</div>
+      <div style="font-size:11px;font-weight:900;color:var(--gold-hi);margin-bottom:4px;">💎 鑽石管理 / 官方充鑽（僅通知該玩家個人官方通知中心）</div>
       <input id="hall-adm-dia-uid" class="field-input" value="${state.user.id}" placeholder="目標玩家 ID" />
       <input id="hall-adm-dia-delta" type="number" class="field-input" placeholder="輸入增減鑽石（可正可負，例如 500000）" />
       <button class="primary-btn" onclick="hallAdminAdjustDiamonds()">確認調整鑽石</button>
@@ -2616,7 +2780,7 @@ function quickGiveHallAdminDiamonds(uid, delta) {
   applyOfficialDiamondRecharge(uid, delta, '大廳管理員快速充鑽');
   renderProfile(); saveState(true);
   closeModal(); openHallAdminMemberTitleDiamondMenu();
-  showToast(`已為 ${uid} 充鑽 +💎${formatNum(delta)}（已同步系統通知與跑馬燈）`);
+  showToast(`已為 ${uid} 充鑽 +💎${formatNum(delta)}（僅通知該玩家個人官方通知中心）`);
 }
 
 function hallAdminGrantTitle() {
@@ -2645,7 +2809,7 @@ function hallAdminAdjustDiamonds() {
   if (uid !== state.user.id && !state.players[uid]) { showToast('找不到此玩家 ID'); return; }
   applyOfficialDiamondRecharge(uid, delta, '大廳鑽石管理');
   renderProfile(); saveState(true);
-  showToast(delta > 0 ? `已為 ${uid} 官方充鑽 +💎${formatNum(delta)}（系統通知＋官方通知中心已同步）` : `已調整 ${uid} 鑽石`);
+  showToast(delta > 0 ? `已為 ${uid} 官方充鑽 +💎${formatNum(delta)}（僅通知該玩家個人官方通知中心）` : `已調整 ${uid} 鑽石`);
 }
 
 function openPlayerHomepage(playerId, expandWardrobe = false) {
@@ -2986,7 +3150,7 @@ function saveCoverCrop() {
   showToast('已儲存封面照呈現範圍');
 }
 
-/* ==================== 上麥零延遲 & 同步最新頭像與名字 ==================== */
+/* ==================== 語音房上麥立即顯示已在麥位上 & 零延遲同步 ==================== */
 function getLiveSelfIdentity() {
   const latestRec = (state.user && state.user.id && state.players && state.players[state.user.id]) ? state.players[state.user.id] : null;
   return {
@@ -3006,8 +3170,13 @@ function isSelfOnMicInCurrentRoom() {
 
 function updateMicControlVisibility() {
   const btn = document.getElementById('mic-toggle-btn');
-  if (!btn) return;
+  const pill = document.getElementById('room-onmic-status-pill');
   const onMic = isSelfOnMicInCurrentRoom();
+  if (pill) {
+    pill.style.display = onMic ? 'inline-flex' : 'none';
+    pill.textContent = state.micOn ? '🎙️ 已上麥 · 開麥中' : '✓ 已在麥位上';
+  }
+  if (!btn) return;
   btn.classList.toggle('visible', onMic);
   if (!onMic) state.micOn = false;
   btn.textContent = state.micOn ? '🎙️ 麥克風中' : '🎙️ 開麥';
@@ -3058,20 +3227,22 @@ function renderMics() {
   if (hostRow) {
     const hm = (state.hostMics || []).find(m => m.nick && (m.roomId || 'r_official') === curRoomId);
     const hOccupied = Boolean(hm && hm.nick);
+    const hIsSelf = Boolean(hOccupied && (hm.isSelf || (state.user.id && hm.id === state.user.id)));
     const hPeer = hOccupied && hm.id ? (state.players[hm.id] || hm) : hm;
     const hFrm = hOccupied ? getFrameObj(hPeer.equippedFrame) : null;
     const hAvHtml = !hOccupied ? '🎙️' : (hm.avatarImg ? `<img src="${hm.avatarImg}" alt="host" />` : hm.avatar);
     const hFrameStyle = hFrm ? `border-color:${hFrm.ringColor};box-shadow:0 0 10px ${hFrm.ringColor}88;` : 'border-color:#fbbf24;';
     const hAvatarClick = hOccupied ? `event.stopPropagation();openPlayerHomepage('${hm.id}')` : `toggleHostMic()`;
-    const hKickBtn = (hOccupied && !hm.isSelf && canKick)
+    const hKickBtn = (hOccupied && !hIsSelf && canKick)
       ? `<div><button class="kick-btn" onclick="event.stopPropagation();kickHostMic()">踢出</button></div>`
       : '';
 
     hostRow.innerHTML = `
-      <div class="host-mic-slot ${hOccupied ? 'occupied' : ''} ${hOccupied && hm.speaking ? 'speaking' : ''}" onclick="toggleHostMic()">
+      <div class="host-mic-slot ${hOccupied ? 'occupied' : ''} ${hIsSelf ? 'self-onmic' : ''} ${hOccupied && hm.speaking ? 'speaking' : ''}" onclick="toggleHostMic()">
         <div class="host-mic-badge">👑 主持麥位</div>
         <div class="mic-avatar" style="${hFrameStyle}" onclick="${hAvatarClick}">${hAvHtml}</div>
         <div class="mic-nick">${hOccupied ? hm.nick : '點擊上主持麥'}</div>
+        ${hIsSelf ? `<div><span class="onmic-state-tag">✓ 已在麥位上</span></div>` : ''}
         ${hKickBtn}
       </div>
     `;
@@ -3082,16 +3253,18 @@ function renderMics() {
   grid.innerHTML = state.mics.map((m, idx) => {
     const inCurRoom = !m.id || (m.roomId || 'r_official') === curRoomId;
     const occupied = Boolean(m.nick && inCurRoom);
+    const mIsSelf = Boolean(occupied && (m.isSelf || (state.user.id && m.id === state.user.id)));
     const peer = occupied && m.id ? (state.players[m.id] || m) : m;
     const frm = occupied ? getFrameObj(peer.equippedFrame) : null;
     const avHtml = !occupied ? '➕' : (m.avatarImg ? `<img src="${m.avatarImg}" alt="mic" />` : m.avatar);
     const avatarClick = occupied ? `event.stopPropagation();openPlayerHomepage('${m.id}')` : `toggleMicSlot(${idx})`;
-    const kickBtn = (occupied && !m.isSelf && canKick) ? `<div><button class="kick-btn" onclick="event.stopPropagation();kickMicSlot(${idx})">踢出</button></div>` : '';
+    const kickBtn = (occupied && !mIsSelf && canKick) ? `<div><button class="kick-btn" onclick="event.stopPropagation();kickMicSlot(${idx})">踢出</button></div>` : '';
     const frameRingStyle = frm ? `border-color:${frm.ringColor};box-shadow:0 0 8px ${frm.ringColor}88;` : '';
     return `
-      <div class="mic-slot ${occupied ? 'occupied' : ''} ${occupied && m.speaking ? 'speaking' : ''}" onclick="toggleMicSlot(${idx})">
+      <div class="mic-slot ${occupied ? 'occupied' : ''} ${mIsSelf ? 'self-onmic' : ''} ${occupied && m.speaking ? 'speaking' : ''}" onclick="toggleMicSlot(${idx})">
         <div class="mic-avatar" style="${frameRingStyle}" onclick="${avatarClick}">${avHtml}</div>
         <div class="mic-nick">${occupied ? m.nick : (idx + 1) + '號麥'}</div>
+        ${mIsSelf ? `<div><span class="onmic-state-tag">✓ 已上麥</span></div>` : ''}
         ${kickBtn}
       </div>
     `;
@@ -3104,264 +3277,147 @@ function flushMicRealtimeNow() {
   const nowTs = Date.now();
   state.user.lastSeen = nowTs;
   state.user.currentRoomId = state.inVoiceRoom ? (state.activeRoomId || 'r_official') : '';
-  const prev = state.players[state.user.id] || {};
-  state.players[state.user.id] = Object.assign({}, prev, state.user, { lastSeen: nowTs, updatedAt: nowTs });
-  try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
-  if (bc) bc.postMessage({ type: 'SYNC_STATE', payload: state });
+  if (state.players[state.user.id]) {
+    state.players[state.user.id].lastSeen = nowTs;
+    state.players[state.user.id].currentRoomId = state.user.currentRoomId;
+  }
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+  } catch (e) {}
+  if (bc) {
+    bc.postMessage({
+      type: 'SYNC_STATE',
+      payload: {
+        mics: state.mics,
+        hostMics: state.hostMics,
+        players: { [state.user.id]: state.players[state.user.id] }
+      }
+    });
+  }
   const fbRoot = getFirebaseRootUrl();
   if (fbRoot) {
     fetch(`${fbRoot}/penguin_club_v18.json`, {
       method: 'PATCH',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
-        hostMics: state.hostMics || [],
         mics: state.mics,
-        [`players/${state.user.id}/nick`]: state.user.nick,
-        [`players/${state.user.id}/avatar`]: state.user.avatar || '🐧',
-        [`players/${state.user.id}/avatarImg`]: state.user.avatarImg || '',
-        [`players/${state.user.id}/currentRoomId`]: state.user.currentRoomId,
-        [`players/${state.user.id}/lastSeen`]: nowTs,
-        configUpdatedAt: nowTs
+        hostMics: state.hostMics || [],
+        players: { [state.user.id]: state.players[state.user.id] }
       })
     }).catch(() => {});
   }
 }
 
 function toggleHostMic() {
-  if (!state.inVoiceRoom) { showToast('請先進入語音房間'); return; }
+  if (!state.isAuthenticated || !state.user.id) { showToast('請先登入帳號'); return; }
+  const liveMe = getLiveSelfIdentity();
   const curRoomId = state.activeRoomId || 'r_official';
   if (!Array.isArray(state.hostMics)) state.hostMics = [];
   const existingIdx = state.hostMics.findIndex(m => m.nick && (m.roomId || 'r_official') === curRoomId);
-  const liveMe = getLiveSelfIdentity();
 
-  if (existingIdx >= 0 && (state.hostMics[existingIdx].isSelf || state.hostMics[existingIdx].id === liveMe.id)) {
-    state.hostMics.splice(existingIdx, 1);
-    state.micOn = false;
-    renderMics();
-    setTimeout(() => flushMicRealtimeNow(), 0);
-    showToast('已下主持麥');
-    return;
-  }
   if (existingIdx >= 0) {
-    showToast(`主持麥位目前由 ${state.hostMics[existingIdx].nick} 主持中`);
-    return;
+    const hm = state.hostMics[existingIdx];
+    if (hm.isSelf || hm.id === state.user.id) {
+      state.hostMics.splice(existingIdx, 1);
+      state.micOn = false;
+      renderMics();
+      flushMicRealtimeNow();
+      showToast('已下主持麥');
+      return;
+    }
+    if (!isCurrentRoomOwner()) {
+      showToast('主持麥位目前由「' + hm.nick + '」使用中');
+      return;
+    }
   }
 
-  state.hostMics = state.hostMics.filter(m => (m.roomId || 'r_official') !== curRoomId);
-  state.mics.forEach(m => { if (m.isSelf || m.id === liveMe.id) { m.id = ''; m.nick = ''; m.avatar = ''; m.avatarImg = ''; m.speaking = false; m.isSelf = false; } });
+  state.hostMics = state.hostMics.filter(m => !m.isSelf && m.id !== state.user.id && (m.roomId || 'r_official') !== curRoomId);
+  state.mics.forEach(m => { if (m.isSelf || m.id === state.user.id) { m.id = ''; m.nick = ''; m.avatar = ''; m.avatarImg = ''; m.speaking = false; m.isSelf = false; } });
 
   state.hostMics.push({
+    slot: 0,
     roomId: curRoomId,
     id: liveMe.id,
     nick: liveMe.nick,
     avatar: liveMe.avatar,
     avatarImg: liveMe.avatarImg,
     isSelf: true,
-    speaking: true
+    speaking: false
   });
-  state.micOn = true;
+  state.micOn = false;
   renderMics();
-  setTimeout(() => flushMicRealtimeNow(), 0);
-  showToast(`已上主持麥（${liveMe.nick}）`);
+  flushMicRealtimeNow();
+  showToast(`✓ 已上主持麥位（${liveMe.nick}）`);
 }
 
 function kickHostMic() {
-  if (!isCurrentRoomOwner()) { showToast('只有房主才能踢人下主持麥'); return; }
+  if (!isCurrentRoomOwner()) { showToast('只有房主可以踢出主持麥'); return; }
   const curRoomId = state.activeRoomId || 'r_official';
-  const beforeLen = (state.hostMics || []).length;
-  state.hostMics = (state.hostMics || []).filter(m => !((m.roomId || 'r_official') === curRoomId && !m.isSelf));
-  if ((state.hostMics || []).length < beforeLen) {
-    renderMics();
-    addChat('房主管理', state.user.nick, '已將主持麥位請下麥');
-    setTimeout(() => flushMicRealtimeNow(), 0);
-  }
-}
-
-function kickMicSlot(idx) {
-  if (!isCurrentRoomOwner()) { showToast('只有房主才能踢人下麥'); return; }
-  const slot = state.mics[idx];
-  if (!slot || !slot.nick || slot.isSelf) return;
-  const kickedName = slot.nick;
-  slot.id = ''; slot.nick = ''; slot.avatar = ''; slot.avatarImg = ''; slot.speaking = false; slot.isSelf = false;
+  state.hostMics = (state.hostMics || []).filter(m => (m.roomId || 'r_official') !== curRoomId);
   renderMics();
-  addChat('房主管理', state.user.nick, `已將 ${kickedName} 請下 ${idx + 1} 號麥`);
-  setTimeout(() => flushMicRealtimeNow(), 0);
+  flushMicRealtimeNow();
+  showToast('已將主持麥位人員請下麥');
 }
 
 function toggleMicSlot(idx) {
-  if (!state.inVoiceRoom) { showToast('請先進入語音房間'); return; }
+  if (!state.isAuthenticated || !state.user.id) { showToast('請先登入帳號'); return; }
+  const liveMe = getLiveSelfIdentity();
+  const curRoomId = state.activeRoomId || 'r_official';
   const slot = state.mics[idx];
   if (!slot) return;
-  const curRoomId = state.activeRoomId || 'r_official';
-  const liveMe = getLiveSelfIdentity();
 
-  if (slot.isSelf || slot.id === liveMe.id) {
-    slot.id = ''; slot.nick = ''; slot.avatar = ''; slot.avatarImg = ''; slot.speaking = false; slot.isSelf = false;
+  if ((slot.isSelf || slot.id === state.user.id) && (slot.roomId || 'r_official') === curRoomId) {
+    slot.id = ''; slot.nick = ''; slot.avatar = ''; slot.avatarImg = ''; slot.roomId = curRoomId; slot.speaking = false; slot.isSelf = false;
     state.micOn = false;
     renderMics();
-    setTimeout(() => flushMicRealtimeNow(), 0);
+    flushMicRealtimeNow();
     showToast('已下麥');
-  } else if (!slot.nick || (slot.roomId || 'r_official') !== curRoomId) {
-    state.hostMics = (state.hostMics || []).filter(m => !m.isSelf && m.id !== liveMe.id);
-    state.mics.forEach(m => { if (m.isSelf || m.id === liveMe.id) { m.id = ''; m.nick = ''; m.avatar = ''; m.avatarImg = ''; m.speaking = false; m.isSelf = false; } });
-    slot.roomId = curRoomId;
-    slot.id = liveMe.id;
-    slot.nick = liveMe.nick;
-    slot.avatar = liveMe.avatar;
-    slot.avatarImg = liveMe.avatarImg;
-    slot.speaking = true;
-    slot.isSelf = true;
-    state.micOn = true;
-    renderMics();
-    setTimeout(() => flushMicRealtimeNow(), 0);
-    showToast(`已上 ${idx + 1} 號麥（${liveMe.nick}）`);
-  } else {
-    showToast(`${idx + 1} 號麥位已有玩家 ${slot.nick} 入座，每個麥位僅限一人`);
+    return;
   }
+
+  if (slot.nick && (slot.roomId || 'r_official') === curRoomId) {
+    showToast('此麥位目前由「' + slot.nick + '」使用中');
+    return;
+  }
+
+  state.hostMics = (state.hostMics || []).filter(m => !m.isSelf && m.id !== state.user.id);
+  state.mics.forEach(m => { if (m.isSelf || m.id === state.user.id) { m.id = ''; m.nick = ''; m.avatar = ''; m.avatarImg = ''; m.speaking = false; m.isSelf = false; } });
+
+  slot.id = liveMe.id;
+  slot.nick = liveMe.nick;
+  slot.avatar = liveMe.avatar;
+  slot.avatarImg = liveMe.avatarImg;
+  slot.roomId = curRoomId;
+  slot.isSelf = true;
+  slot.speaking = false;
+  state.micOn = false;
+
+  renderMics();
+  flushMicRealtimeNow();
+  showToast(`✓ 已上 ${idx + 1} 號麥位（${liveMe.nick}）`);
+}
+
+function kickMicSlot(idx) {
+  if (!isCurrentRoomOwner()) { showToast('只有房主可以踢人下麥'); return; }
+  const slot = state.mics[idx];
+  if (!slot || !slot.nick) return;
+  const kickedNick = slot.nick;
+  slot.id = ''; slot.nick = ''; slot.avatar = ''; slot.avatarImg = ''; slot.speaking = false; slot.isSelf = false;
+  renderMics();
+  flushMicRealtimeNow();
+  showToast('已將「' + kickedNick + '」踢出麥位');
 }
 
 function toggleMicMute() {
-  if (!isSelfOnMicInCurrentRoom()) { showToast('請先上麥再使用開麥／關麥'); return; }
+  if (!isSelfOnMicInCurrentRoom()) { showToast('上麥後才能使用麥克風開關'); return; }
   state.micOn = !state.micOn;
-  state.mics.forEach(m => { if (m.isSelf) m.speaking = state.micOn; });
-  (state.hostMics || []).forEach(hm => { if (hm.isSelf) hm.speaking = state.micOn; });
-  renderMics();
-  setTimeout(() => flushMicRealtimeNow(), 0);
-  showToast(state.micOn ? '已開啟麥克風' : '已關閉麥克風');
-}
-
-/* ==================== 語音房公頻清屏與重進提示/公告 ==================== */
-function clearRoomPublicChat(roomId) {
-  const targetRoomId = roomId || state.activeRoomId || 'r_official';
-  state.chats = (state.chats || []).filter(c => (c.roomId || 'r_official') !== targetRoomId);
-  clearTimeout(window._welcomeTimer);
-  const banner = document.getElementById('welcome-banner');
-  if (banner) {
-    banner.classList.remove('show');
-    banner.innerHTML = '';
-  }
-  const chatBox = document.getElementById('chat-box');
-  if (chatBox) chatBox.innerHTML = '';
-}
-
-function addChat(tag, nick, text, extra = {}) {
-  const pid = extra.playerId || state.user.id;
-  const senderRec = (pid === state.user.id) ? state.user : (state.players[pid] || null);
-  const bubbleId = extra.bubbleId || (senderRec && senderRec.equippedBubble) || '';
-  state.chats.push({
-    id: 'msg_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
-    roomId: extra.roomId || state.activeRoomId || 'r_official',
-    tag, nick, playerId: pid, text,
-    bubbleId,
-    isNotice: Boolean(extra.isNotice),
-    stickerImg: extra.stickerImg || '', stickerName: extra.stickerName || '',
-    ts: Date.now(), relInvite: extra.relInvite || null
-  });
-  if (state.chats.length > 120) state.chats.shift();
-  renderChats();
-}
-
-function renderChats() {
-  const box = document.getElementById('chat-box');
-  if (!box) return;
   const curRoomId = state.activeRoomId || 'r_official';
-  const roomMsgs = state.chats.filter(c => (c.roomId || 'r_official') === curRoomId);
-  box.innerHTML = roomMsgs.map(c => {
-    const bObj = getBubbleObj(c.bubbleId);
-    const bubbleStyle = bObj
-      ? `background:${bObj.bg};border:1.5px solid ${bObj.border};color:${bObj.text};`
-      : '';
-    const inviteBtn = c.relInvite && !c.relInvite.accepted ? `<div><button class="chat-confirm-btn" onclick="acceptRelationshipInvite('${c.id}')">✓ 確認確定關係</button></div>` : '';
-    const stickerHtml = c.stickerImg ? `<img src="${c.stickerImg}" class="chat-sticker-img" alt="${c.stickerName || '貼圖'}" />` : '';
-    return `
-      <div class="chat-msg-item ${c.isNotice ? 'notice-pop' : ''}" style="${bubbleStyle}">
-        <div class="chat-time">${formatDateTimeFull(c.ts)} ${bObj ? `· ${bObj.icon}${bObj.name}` : ''}</div>
-        <div class="chat-msg"><span class="chat-tag">${c.tag}</span><b>${c.nick}：</b>${c.text || ''}${stickerHtml}</div>
-        ${inviteBtn}
-      </div>
-    `;
-  }).join('');
-  box.scrollTop = box.scrollHeight;
-}
-
-function sendChat() {
-  const inp = document.getElementById('chat-input');
-  const txt = inp.value.trim();
-  if (!txt) return;
-  addChat('聊天', state.user.nick, txt, {
-    playerId: state.user.id,
-    bubbleId: state.user.equippedBubble || ''
-  });
-  inp.value = '';
-  saveState();
-}
-
-function openStickerPickerModal(target = 'room') {
-  const cardsHtml = state.stickers.map((s, idx) => `
-    <div class="sticker-item" onclick="sendStickerByIndex(${idx}, '${target}')">
-      <img src="${s.img}" alt="${s.name}" />
-      <span>${s.name}</span>
-    </div>
-  `).join('');
-  openModal('😊 選擇或上傳貼圖', `
-    <div class="sticker-grid" style="margin-bottom:10px;">${cardsHtml}</div>
-    <label class="primary-btn" style="display:block;text-align:center;cursor:pointer;">
-      ＋ 上傳自訂貼圖圖片
-      <input type="file" accept="image/*" style="display:none;" onchange="handleUploadCustomSticker(event, '${target}')" />
-    </label>
-  `);
-}
-
-async function handleUploadCustomSticker(e, target) {
-  const file = e.target.files && e.target.files[0];
-  if (!file) return;
-  const imgData = await compressImageFile(file, 240, 0.78);
-  const name = (file.name || '自訂貼圖').replace(/\.[^.]+$/, '').slice(0, 10);
-  state.stickers.push({ id: 'stk_' + Date.now(), name, img: imgData });
-  saveState();
-  closeModal();
-  sendStickerByIndex(state.stickers.length - 1, target);
-}
-
-function sendStickerByIndex(idx, target) {
-  const s = state.stickers[idx];
-  if (!s) return;
-  closeModal();
-  if (target === 'pm') {
-    if (state.activePmFriendIdx === null || !state.friends[state.activePmFriendIdx]) return;
-    const f = state.friends[state.activePmFriendIdx];
-    const msgObj = {
-      id: 'pm_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
-      senderId: state.user.id, sender: state.user.nick,
-      text: '', stickerImg: s.img, stickerName: s.name,
-      readBy: [state.user.id], ts: Date.now()
-    };
-    f.messages = f.messages || []; f.messages.push(msgObj);
-    syncFriendMessageToPeer(f.id, msgObj);
-    renderFullscreenPmBody(f); saveState();
-  } else {
-    addChat('貼圖', state.user.nick, `[貼圖:${s.name}]`, {
-      playerId: state.user.id,
-      bubbleId: state.user.equippedBubble || '',
-      stickerImg: s.img, stickerName: s.name
-    });
-    saveState();
-  }
-}
-
-function showWelcomeBanner(nick, nob, wealthLv = 0, charmLv = 0) {
-  const banner = document.getElementById('welcome-banner');
-  if (!banner) return;
-  const wLv = Number(wealthLv || 0);
-  const cLv = Number(charmLv || 0);
-  const wColor = getLevelColor(wLv);
-  const cColor = getLevelColor(cLv);
-  const wealthBadge = `<span class="entry-badge-wealth" style="color:${wColor};border-color:${wColor};">💎 財富 Lv.${wLv}</span>`;
-  const charmBadge = `<span class="entry-badge-charm" style="color:${cColor};border-color:${cColor};">🌹 魅力 Lv.${cLv}</span>`;
-  banner.innerHTML = `✨ 歡迎 ${nob ? nob.name + ' ' : ''}${nick} 進入語音房間！ ${wealthBadge} ${charmBadge}`;
-  banner.classList.add('show');
-  clearTimeout(window._welcomeTimer);
-  window._welcomeTimer = setTimeout(() => banner.classList.remove('show'), 4500);
+  state.mics.forEach(m => { if ((m.isSelf || m.id === state.user.id) && (m.roomId || 'r_official') === curRoomId) m.speaking = state.micOn; });
+  (state.hostMics || []).forEach(hm => { if ((hm.isSelf || hm.id === state.user.id) && (hm.roomId || 'r_official') === curRoomId) hm.speaking = state.micOn; });
+  updateMicControlVisibility();
+  renderMics();
+  flushMicRealtimeNow();
+  showToast(state.micOn ? '麥克風已開啟（開麥中）' : '麥克風已關閉');
 }
 
 function renderVoiceRoomTabView() {
@@ -3373,154 +3429,183 @@ function renderVoiceRoomTabView() {
     if (activeCard) activeCard.style.display = 'none';
     if (mainScroll) mainScroll.classList.remove('full-room-mode');
     renderFavoriteRoomsList();
-    return;
+  } else {
+    if (homeCard) homeCard.style.display = 'none';
+    if (activeCard) activeCard.style.display = 'flex';
+    if (mainScroll) mainScroll.classList.add('full-room-mode');
+    renderRoom();
   }
-  if (homeCard) homeCard.style.display = 'none';
-  if (activeCard) activeCard.style.display = 'flex';
-  if (mainScroll) mainScroll.classList.add('full-room-mode');
-  renderRooms(); renderMics(); renderChats();
 }
 
 function renderFavoriteRoomsList() {
-  const box = document.getElementById('favorite-rooms-list');
-  if (!box) return;
+  const listEl = document.getElementById('favorite-rooms-list');
+  if (!listEl) return;
   const favIds = Array.isArray(state.user.favoriteRoomIds) ? state.user.favoriteRoomIds : ['r_official'];
   const favRooms = state.rooms.filter(r => favIds.includes(r.id));
   if (!favRooms.length) {
-    box.innerHTML = `<div style="font-size:12px;color:var(--text-muted);text-align:center;padding:16px 8px;">尚未收藏語音房間，可點選「探索房間」收藏或進入房間</div>`;
+    listEl.innerHTML = `<div style="font-size:12px;color:var(--text-muted);text-align:center;padding:12px;">尚未收藏任何語音房間，可點選右上角「探索房間」收藏。</div>`;
     return;
   }
-  box.innerHTML = favRooms.map(r => `
-    <div class="list-item">
-      <div style="min-width:0;flex:1;">
-        <div style="font-size:13px;font-weight:900;">⭐ ${r.name} ${r.password ? '🔒' : ''}</div>
-        <div style="font-size:10px;color:var(--text-muted);">房主：${r.host} · 公告：${r.announcement || '歡迎進房'}</div>
-      </div>
-      <div style="display:flex;gap:5px;">
-        <button class="mini-chip" onclick="toggleFavoriteRoom('${r.id}')">★ 已收藏</button>
-        <button class="mini-chip gold" onclick="enterVoiceRoomById('${r.id}')">進入房間</button>
-      </div>
-    </div>
-  `).join('');
-}
-
-function openAllRoomsBrowseModal() {
-  const favIds = new Set(state.user.favoriteRoomIds || []);
-  const html = state.rooms.map(r => {
-    const isFav = favIds.has(r.id);
+  listEl.innerHTML = favRooms.map(r => {
+    const isOwner = r.ownerId === state.user.id;
     return `
-      <div class="list-item" style="margin-bottom:7px;">
+      <div class="list-item">
         <div style="min-width:0;flex:1;">
-          <div style="font-size:12px;font-weight:900;">${r.name} ${r.password ? '🔒' : ''}</div>
-          <div style="font-size:10px;color:var(--text-muted);">房主：${r.host} · 公告：${r.announcement || '歡迎進房'}</div>
+          <div style="font-size:13px;font-weight:900;">${r.isOfficial ? '🌊' : '🏠'} ${r.name} ${r.password ? '🔒' : ''}</div>
+          <div style="font-size:10px;color:var(--text-muted);">房主：${r.host} · ${r.announcement || '歡迎進房'}</div>
         </div>
         <div style="display:flex;gap:5px;">
-          <button class="mini-chip" onclick="toggleFavoriteRoom('${r.id}');openAllRoomsBrowseModal()">${isFav ? '★ 已收藏' : '☆ 收藏'}</button>
-          <button class="mini-chip gold" onclick="closeModal();enterVoiceRoomById('${r.id}')">進入房間</button>
+          ${isOwner ? `<button class="mini-chip" onclick="deleteOwnedRoom('${r.id}')">刪除</button>` : `<button class="mini-chip" onclick="toggleFavoriteRoomById('${r.id}')">取消收藏</button>`}
+          <button class="mini-chip gold" onclick="enterVoiceRoom('${r.id}')">進入房間</button>
         </div>
       </div>
     `;
   }).join('');
-  openModal('🔍 探索所有語音房間', html);
 }
 
-function toggleFavoriteRoom(roomId) {
-  if (!Array.isArray(state.user.favoriteRoomIds)) state.user.favoriteRoomIds = [];
+function openAllRoomsBrowseModal() {
+  const favIds = new Set(state.user.favoriteRoomIds || []);
+  const rows = state.rooms.map(r => {
+    const isFav = favIds.has(r.id);
+    const isOwner = r.ownerId === state.user.id;
+    return `
+      <div class="list-item" style="margin-bottom:6px;">
+        <div style="min-width:0;flex:1;">
+          <div style="font-size:12px;font-weight:800;">${r.isOfficial ? '🌊' : '🏠'} ${r.name} ${r.password ? '🔒' : ''}</div>
+          <div style="font-size:10px;color:var(--text-muted);">房主：${r.host}</div>
+        </div>
+        <div style="display:flex;gap:5px;">
+          <button class="mini-chip" onclick="toggleFavoriteRoomById('${r.id}');closeModal();openAllRoomsBrowseModal();">${isFav ? '★ 已收藏' : '☆ 收藏'}</button>
+          ${isOwner ? `<button class="mini-chip" onclick="deleteOwnedRoom('${r.id}');closeModal();openAllRoomsBrowseModal();">刪除</button>` : ''}
+          <button class="mini-chip gold" onclick="closeModal();enterVoiceRoom('${r.id}')">進入</button>
+        </div>
+      </div>
+    `;
+  }).join('');
+  openModal('🔍 探索所有語音房間', rows);
+}
+
+function toggleFavoriteRoomById(roomId) {
+  if (!Array.isArray(state.user.favoriteRoomIds)) state.user.favoriteRoomIds = ['r_official'];
   const idx = state.user.favoriteRoomIds.indexOf(roomId);
-  if (idx >= 0) { state.user.favoriteRoomIds.splice(idx, 1); showToast('已取消收藏房間'); }
-  else { state.user.favoriteRoomIds.push(roomId); showToast('已收藏語音房間'); }
+  if (idx >= 0) {
+    state.user.favoriteRoomIds.splice(idx, 1);
+    showToast('已從收藏移除');
+  } else {
+    state.user.favoriteRoomIds.push(roomId);
+    showToast('已收藏此語音房間');
+  }
   saveState(); renderFavoriteRoomsList();
 }
 
-function toggleFavoriteCurrentRoom() { toggleFavoriteRoom(state.activeRoomId || 'r_official'); renderRooms(); }
+function toggleFavoriteCurrentRoom() {
+  toggleFavoriteRoomById(state.activeRoomId || 'r_official');
+  renderRoom();
+}
 
-function enterVoiceRoomById(roomId) {
+function enterVoiceRoom(roomId) {
   const r = state.rooms.find(x => x.id === roomId) || state.rooms[0];
   if (!r) return;
   if (r.password && r.ownerId !== state.user.id && !isAdminAccount(state.user.id)) {
-    const pwd = prompt('此語音房已設定密碼，請輸入房內密碼：');
-    if (pwd !== r.password) { showToast('房間密碼錯誤，無法進入'); return; }
+    const pwd = prompt('此語音房間已設定密碼，請輸入密碼：');
+    if (pwd !== r.password) { showToast('房間密碼錯誤'); return; }
   }
-  const prevRoomId = state.activeRoomId;
-  if (prevRoomId && prevRoomId !== r.id) {
-    clearRoomPublicChat(prevRoomId);
-  }
-  clearRoomPublicChat(r.id);
-
   state.activeRoomId = r.id;
   state.currentRoom = r.name;
   state.currentRoomOwnerId = r.ownerId || '';
   state.inVoiceRoom = true;
-  state.micOn = false;
-
-  const nob = getNobilityObj();
-  const wLv = calcLevelInfo(state.user.wealthExp).level;
-  const cLv = calcLevelInfo(state.user.charmExp).level;
-  addChat('進房提示', '系統', `歡迎 ${nob ? nob.name + ' ' : ''}${state.user.nick} 進入「${r.name}」！`, { roomId: r.id, isNotice: true });
-  addChat('房間公告', r.host || '房主', r.announcement || '歡迎來到語音房，請遵守友善交友規範！', { roomId: r.id, isNotice: true });
-
-  switchTab('rooms');
   renderVoiceRoomTabView();
-  showWelcomeBanner(state.user.nick, nob, wLv, cLv);
+  showWelcomeBanner(state.user.nick, state.user.nobility, state.user.id);
   saveState(true);
 }
 
 function exitVoiceRoomToHome() {
-  const curRoomId = state.activeRoomId || 'r_official';
-  clearRoomPublicChat(curRoomId);
+  clearRoomPublicChat(state.activeRoomId || 'r_official');
   state.hostMics = (state.hostMics || []).filter(m => !m.isSelf && m.id !== state.user.id);
-  state.mics.forEach(m => {
-    if (m.isSelf || m.id === state.user.id) {
-      m.id = ''; m.nick = ''; m.avatar = ''; m.avatarImg = ''; m.speaking = false; m.isSelf = false;
-    }
-  });
+  state.mics.forEach(m => { if (m.isSelf || m.id === state.user.id) { m.id = ''; m.nick = ''; m.avatar = ''; m.avatarImg = ''; m.speaking = false; m.isSelf = false; } });
   state.inVoiceRoom = false;
   state.micOn = false;
   renderVoiceRoomTabView();
   saveState(true);
-  showToast('已退出語音房，公頻已刷新清屏');
+}
+
+function deleteOwnedRoom(roomId) {
+  const r = state.rooms.find(x => x.id === roomId);
+  if (!r) return;
+  if (r.isOfficial) { showToast('官方大廳無法刪除'); return; }
+  if (r.ownerId !== state.user.id && !isAdminAccount(state.user.id)) { showToast('只有房主可以刪除此房間'); return; }
+  state.rooms = state.rooms.filter(x => x.id !== roomId);
+  state.user.favoriteRoomIds = (state.user.favoriteRoomIds || []).filter(id => id !== roomId);
+  if (state.activeRoomId === roomId) {
+    state.activeRoomId = 'r_official';
+    state.currentRoom = '星河海洋大廳';
+    state.currentRoomOwnerId = 'official';
+    state.inVoiceRoom = false;
+  }
+  saveState(true); renderVoiceRoomTabView();
+  showToast('已刪除語音房間');
 }
 
 function openSetRoomAnnouncementModal() {
-  if (!isCurrentRoomOwner()) { showToast('只有房主才能設定房間公告'); return; }
-  const r = state.rooms.find(x => x.id === state.activeRoomId) || state.rooms[0];
-  openModal('📢 設定房間公告', `
-    <input id="room-ann-inp" class="field-input" value="${(r && r.announcement) || ''}" placeholder="輸入房間公告內容" />
+  const r = state.rooms.find(x => x.id === state.activeRoomId);
+  if (!r) return;
+  openModal('📢 設定語音房公告', `
+    <input id="room-ann-inp" class="field-input" value="${r.announcement || ''}" placeholder="輸入房間公告" />
     <button class="primary-btn" onclick="saveRoomAnnouncement()">儲存公告</button>
   `);
 }
 
 function saveRoomAnnouncement() {
-  const txt = document.getElementById('room-ann-inp').value.trim();
-  const r = state.rooms.find(x => x.id === state.activeRoomId) || state.rooms[0];
-  if (r) {
-    r.announcement = txt || '歡迎來到語音房！';
-    addChat('房間公告', state.user.nick, r.announcement, { roomId: r.id, isNotice: true });
-  }
-  renderRooms(); saveState(true); closeModal(); showToast('已更新房間公告');
+  const r = state.rooms.find(x => x.id === state.activeRoomId);
+  if (!r) return;
+  r.announcement = document.getElementById('room-ann-inp').value.trim() || '歡迎來到語音房！';
+  saveState(true); closeModal(); renderRoom();
+  showToast('已更新房間公告');
 }
 
-function renderRooms() {
+function renderRoom() {
   const r = state.rooms.find(x => x.id === state.activeRoomId) || state.rooms[0];
   if (r) { state.currentRoom = r.name; state.currentRoomOwnerId = r.ownerId || ''; }
   document.getElementById('current-room-title').textContent = state.currentRoom;
   const annEl = document.getElementById('room-announcement-text');
-  if (annEl) annEl.textContent = (r && r.announcement) || '歡迎來到語音房！';
+  if (annEl) annEl.textContent = (r && r.announcement) ? r.announcement : '歡迎來到語音房！';
+
   const setAnnBtn = document.getElementById('set-room-notice-btn');
-  if (setAnnBtn) setAnnBtn.style.display = isCurrentRoomOwner() ? 'inline-flex' : 'none';
+  if (setAnnBtn) setAnnBtn.style.display = (isCurrentRoomOwner() || isAdminAccount(state.user.id)) ? 'inline-flex' : 'none';
+
   const favBtn = document.getElementById('toggle-fav-room-btn');
   if (favBtn) {
-    const isFav = Array.isArray(state.user.favoriteRoomIds) && state.user.favoriteRoomIds.includes(state.activeRoomId);
+    const isFav = (state.user.favoriteRoomIds || []).includes(state.activeRoomId);
     favBtn.textContent = isFav ? '★ 已收藏' : '☆ 收藏';
   }
+  renderMics(); renderChats();
+}
+
+function showWelcomeBanner(nick, nobilityId, playerId = '') {
+  const banner = document.getElementById('welcome-banner');
+  const nob = nobilityId ? state.nobilityTiers.find(t => t.id === nobilityId) : null;
+  const peer = (playerId && state.players && state.players[playerId]) ? state.players[playerId] : state.user;
+  const wLvl = calcLevelInfo((peer && peer.wealthExp) || 0).level;
+  const cLvl = calcLevelInfo((peer && peer.charmExp) || 0).level;
+  const wColor = getLevelColor(wLvl);
+  const cColor = getLevelColor(cLvl);
+
+  const wealthBadge = `<span class="entry-badge-wealth" style="color:${wColor};border-color:${wColor};">💎 財富 Lv.${wLvl}</span>`;
+  const charmBadge = `<span class="entry-badge-charm" style="color:${cColor};border-color:${cColor};">🌹 魅力 Lv.${cLvl}</span>`;
+  const nobBadge = nob ? `<span class="entry-badge-wealth" style="color:#fde047;border-color:#fde047;">👑 ${nob.name}</span>` : '';
+
+  banner.innerHTML = `<span>${wealthBadge} ${charmBadge} ${nobBadge}</span> <span>歡迎 <b>${nick}</b> 進入語音房！</span>`;
+  banner.classList.add('show');
+  clearTimeout(window._welcomeTimer);
+  window._welcomeTimer = setTimeout(() => banner.classList.remove('show'), 4500);
 }
 
 function createPrivateRoom() {
-  openModal('＋ 建立私人語音房', `
-    <input id="new-room-name" class="field-input" placeholder="輸入房間名稱（例如：企鵝深夜歌房）" />
+  openModal('＋ 建立新語音房間', `
+    <input id="new-room-name" class="field-input" placeholder="輸入房間名稱" />
     <input id="new-room-ann" class="field-input" placeholder="輸入房間公告（選填）" />
-    <input id="new-room-pwd" class="field-input" placeholder="設定房間密碼（留空為公開房）" />
-    <button class="primary-btn" onclick="confirmCreateRoom()">建立並進入房間</button>
+    <input id="new-room-pwd" class="field-input" placeholder="房間密碼（選填，留空為公開）" />
+    <button class="primary-btn" onclick="confirmCreateRoom()">建立並進入</button>
   `);
 }
 
@@ -3532,148 +3617,405 @@ function confirmCreateRoom() {
   const id = 'r_' + Date.now();
   state.rooms.push({
     id, name, ownerId: state.user.id, host: state.user.nick,
-    announcement: ann || `歡迎來到 ${state.user.nick} 的語音房！`,
-    online: 1, password: pwd
+    announcement: ann || `歡迎來到 ${name}！`, online: 1, isOfficial: false, password: pwd
   });
   if (!Array.isArray(state.user.favoriteRoomIds)) state.user.favoriteRoomIds = [];
   if (!state.user.favoriteRoomIds.includes(id)) state.user.favoriteRoomIds.push(id);
   closeModal();
-  enterVoiceRoomById(id);
-  showToast(`已建立「${name}」`);
+  enterVoiceRoom(id);
+  showToast('已建立語音房間並加入收藏');
 }
 
-function openRoomMicGiftModal() {
+function addChat(tag, sender, text, opts = {}) {
+  const curRoomId = opts.roomId || state.activeRoomId || 'r_official';
+  const senderId = opts.senderId || state.user.id || '';
+  const senderRec = (senderId && state.players && state.players[senderId]) ? state.players[senderId] : state.user;
+  const bObj = opts.isNotice ? null : getBubbleObj(senderRec && senderRec.equippedBubble);
+  const fObj = opts.isNotice ? null : getFrameObj(senderRec && senderRec.equippedFrame);
+
+  state.chats.push({
+    id: 'c_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+    roomId: curRoomId, tag, sender, text,
+    playerId: senderId,
+    nick: senderRec ? senderRec.nick : sender,
+    avatar: senderRec ? senderRec.avatar : '🐧',
+    avatarImg: senderRec ? senderRec.avatarImg : '',
+    bubbleStyle: bObj ? `background:${bObj.bg};border:1px solid ${bObj.border};color:${bObj.text};border-radius:10px;padding:4px 8px;` : '',
+    frameColor: fObj ? fObj.ringColor : '',
+    stickerImg: opts.stickerImg || '', stickerName: opts.stickerName || '',
+    isNotice: Boolean(opts.isNotice),
+    relRequest: opts.relRequest || null,
+    ts: Date.now()
+  });
+  if (state.chats.length > 120) state.chats.shift();
+  renderChats();
+}
+
+function clearRoomPublicChat(roomId) {
+  const targetRoom = roomId || state.activeRoomId || 'r_official';
+  state.chats = state.chats.filter(c => (c.roomId || 'r_official') !== targetRoom);
+  renderChats();
+}
+
+function sendChat() {
+  if (!state.isAuthenticated || !state.user.id) { showToast('請先登入帳號'); return; }
+  const inp = document.getElementById('chat-input');
+  const txt = inp.value.trim();
+  if (!txt) return;
+  const nob = getNobilityObj();
+  addChat(nob ? nob.name : '會員', state.user.nick, txt, { senderId: state.user.id });
+  inp.value = '';
+  saveState(true);
+}
+
+function renderChats() {
+  const box = document.getElementById('chat-box');
+  if (!box) return;
   const curRoomId = state.activeRoomId || 'r_official';
-  const onMicTargets = [];
-  (state.hostMics || []).forEach(hm => {
-    if (hm && hm.nick && (hm.roomId || 'r_official') === curRoomId) {
-      onMicTargets.push({ id: hm.id || ('host_' + curRoomId), nick: hm.nick, seatLabel: '主持麥' });
-    }
-  });
-  state.mics.forEach((m, idx) => {
-    if (m && m.nick && (m.roomId || 'r_official') === curRoomId) {
-      onMicTargets.push({ id: m.id || ('mic_' + (idx + 1)), nick: m.nick, seatLabel: `${idx + 1}號麥` });
-    }
-  });
+  const roomChats = state.chats.filter(c => (c.roomId || 'r_official') === curRoomId);
+  box.innerHTML = roomChats.map(c => {
+    const stickerHtml = c.stickerImg ? `<img class="chat-sticker-img" src="${c.stickerImg}" alt="${c.stickerName || '貼圖'}" />` : '';
+    const confirmBtnHtml = (c.relRequest && c.relRequest.targetId === state.user.id)
+      ? `<div><button class="chat-confirm-btn" onclick="acceptRelationshipRequest('${c.id}')">確認綁定關係</button></div>`
+      : '';
+    const avHtml = c.avatarImg ? `<img src="${c.avatarImg}" alt="av" />` : (c.avatar || '🐧');
+    const avStyle = c.frameColor ? `style="border-color:${c.frameColor};"` : '';
+    const clickAttr = c.playerId ? `onclick="openPlayerHomepage('${c.playerId}')"` : '';
+    const bodyStyle = c.bubbleStyle ? `style="${c.bubbleStyle}"` : '';
 
-  if (!onMicTargets.length) {
-    showToast('目前麥上沒有其他玩家，可先上麥或前往「禮物」分頁送禮');
-    return;
-  }
+    return `
+      <div class="chat-msg-item ${c.isNotice ? 'notice-pop' : ''}">
+        <div class="chat-time" style="display:flex;align-items:center;gap:5px;">
+          ${!c.isNotice && c.playerId ? `<span class="pm-av" style="width:18px;height:18px;font-size:10px;cursor:pointer;" ${avStyle} ${clickAttr}>${avHtml}</span>` : ''}
+          <span>${formatDateTimeFull(c.ts)}</span>
+        </div>
+        <div class="chat-msg" ${bodyStyle}><span class="chat-tag">${c.tag}</span><b style="cursor:pointer;" ${clickAttr}>${c.sender}</b>：${c.text}</div>
+        ${stickerHtml}
+        ${confirmBtnHtml}
+      </div>
+    `;
+  }).join('');
+  box.scrollTop = box.scrollHeight;
+}
 
-  const targetOptions = onMicTargets.map((t, i) => `<option value="${i}">${t.seatLabel} · ${t.nick}</option>`).join('');
-  const giftOptions = state.gifts.map((g, i) => `<option value="${i}">${g.icon} ${g.name} (💎${formatNum(g.price)})</option>`).join('');
-
-  openModal('🎁 麥上送禮', `
-    <div style="font-size:11px;color:var(--text-muted);margin-bottom:4px;">選擇麥上玩家</div>
-    <select id="mic-gift-target-sel" class="field-select">${targetOptions}</select>
-    <div style="font-size:11px;color:var(--text-muted);margin-bottom:4px;">選擇禮物</div>
-    <select id="mic-gift-item-sel" class="field-select">${giftOptions}</select>
-    <div style="font-size:11px;color:var(--text-muted);margin-bottom:4px;">送禮數量</div>
-    <input id="mic-gift-qty-inp" type="number" min="1" value="1" class="field-input" />
-    <button class="primary-btn" onclick="confirmSendRoomMicGift()">立即送出禮物</button>
+function openStickerPickerModal(targetMode) {
+  const listHtml = state.stickers.map((s, idx) => `
+    <div class="sticker-item" onclick="sendStickerByIndex(${idx}, '${targetMode}')">
+      <img src="${s.img}" alt="${s.name}" />
+      <span>${s.name}</span>
+    </div>
+  `).join('');
+  openModal('😊 貼圖選擇', `
+    <div style="margin-bottom:8px;">
+      <label class="primary-btn" style="display:block;text-align:center;cursor:pointer;">
+        ＋ 上傳自訂貼圖圖片
+        <input type="file" accept="image/*" style="display:none;" onchange="handleUploadCustomSticker(event, '${targetMode}')" />
+      </label>
+    </div>
+    <div class="sticker-grid">${listHtml}</div>
   `);
 }
 
-function confirmSendRoomMicGift() {
-  const curRoomId = state.activeRoomId || 'r_official';
-  const onMicTargets = [];
-  (state.hostMics || []).forEach(hm => {
-    if (hm && hm.nick && (hm.roomId || 'r_official') === curRoomId) {
-      onMicTargets.push({ id: hm.id || ('host_' + curRoomId), nick: hm.nick, seatLabel: '主持麥' });
-    }
-  });
-  state.mics.forEach((m, idx) => {
-    if (m && m.nick && (m.roomId || 'r_official') === curRoomId) {
-      onMicTargets.push({ id: m.id || ('mic_' + (idx + 1)), nick: m.nick, seatLabel: `${idx + 1}號麥` });
-    }
-  });
-  const tIdx = Number(document.getElementById('mic-gift-target-sel').value || 0);
-  const gIdx = Number(document.getElementById('mic-gift-item-sel').value || 0);
-  const qty = Math.max(1, parseInt(document.getElementById('mic-gift-qty-inp').value || '1', 10));
-  const target = onMicTargets[tIdx];
-  const g = state.gifts[gIdx];
-  if (!target || !g) return;
-
-  const totalCost = g.price * qty;
-  if (state.user.diamonds < totalCost) { showToast('鑽石不足'); return; }
-
-  state.user.diamonds -= totalCost;
-  recordDiamondSpend(totalCost);
-  addGiftWealth(totalCost);
-  state.user.wealthExp = Number(state.user.wealthExp || 0) + totalCost;
-  state.user.giftSentRecords = state.user.giftSentRecords || [];
-  state.user.giftSentRecords.push({
-    toId: target.id, toNick: target.nick,
-    giftId: g.id, giftName: g.name, giftIcon: g.icon,
-    count: qty, totalPrice: totalCost, ts: Date.now()
-  });
-
-  if (target.id === state.user.id) {
-    state.user.charmExp = Number(state.user.charmExp || 0) + totalCost;
-    state.user.totalReceivedGiftDiamonds = Number(state.user.totalReceivedGiftDiamonds || 0) + totalCost;
-    if (!state.user.litGifts.includes(g.id)) state.user.litGifts.push(g.id);
-    state.user.giftReceivedCounts = state.user.giftReceivedCounts || {};
-    state.user.giftReceivedCounts[g.id] = Number(state.user.giftReceivedCounts[g.id] || 0) + qty;
-    checkAndUnlockBadgeTasksForRec(state.user, true);
-  } else if (state.players[target.id]) {
-    const rec = state.players[target.id];
-    rec.charmExp = Number(rec.charmExp || 0) + totalCost;
-    rec.totalReceivedGiftDiamonds = Number(rec.totalReceivedGiftDiamonds || 0) + totalCost;
-    rec.litGifts = rec.litGifts || [];
-    if (!rec.litGifts.includes(g.id)) rec.litGifts.push(g.id);
-    rec.giftReceivedCounts = rec.giftReceivedCounts || {};
-    rec.giftReceivedCounts[g.id] = Number(rec.giftReceivedCounts[g.id] || 0) + qty;
-    rec.updatedAt = Date.now();
-    rec._dirty = true;
-    checkAndUnlockBadgeTasksForRec(rec, false);
-  }
-
-  addChat('麥上送禮', state.user.nick, `在【${target.seatLabel}】送給 ${target.nick} ${g.icon} ${g.name} x${qty} (💎${formatNum(totalCost)})`, { roomId: curRoomId });
-  triggerOver500kGiftFloatBanner(state.user.nick, target.nick, `${g.name} x${qty}`, totalCost);
-  checkMax666AndNotify('wealth', calcLevelInfo(state.user.wealthExp));
-  renderProfile(); saveState(true); closeModal();
-  showToast(`已送出 ${g.name} x${qty} 給 ${target.nick}`);
+async function handleUploadCustomSticker(e, targetMode) {
+  const file = e.target.files && e.target.files[0];
+  if (!file) return;
+  const imgData = await compressImageFile(file, 240, 0.78);
+  const name = (file.name || '自訂貼圖').replace(/\.[^.]+$/, '').slice(0, 8);
+  const newSticker = { id: 'stk_' + Date.now(), name, img: imgData };
+  state.stickers.push(newSticker);
+  if (state.stickers.length > 60) state.stickers.shift();
+  saveState(true);
+  closeModal();
+  sendStickerObj(newSticker, targetMode);
 }
 
-function toggleBoxMenu(forceOpen) {
-  state.boxMenuOpen = typeof forceOpen === 'boolean' ? forceOpen : !state.boxMenuOpen;
-  if (state.boxMenuOpen) state.majiExpanded = false;
-  syncHallMenuVisibility();
-  saveState(false);
+function sendStickerByIndex(idx, targetMode) {
+  const s = state.stickers[idx];
+  if (!s) return;
+  closeModal();
+  sendStickerObj(s, targetMode);
+}
+
+function sendStickerObj(stickerObj, targetMode) {
+  if (!state.isAuthenticated || !state.user.id) { showToast('請先登入帳號'); return; }
+  if (targetMode === 'pm' && state.activePmFriendIdx !== null && state.friends[state.activePmFriendIdx]) {
+    const f = state.friends[state.activePmFriendIdx];
+    if (!Array.isArray(f.messages)) f.messages = [];
+    f.messages.push({ id: 'm_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6), sender: state.user.nick, senderId: state.user.id, text: '', stickerImg: stickerObj.img, stickerName: stickerObj.name, readBy: [state.user.id], ts: Date.now() });
+    syncFriendMessageToPeer(f.id, f.messages[f.messages.length - 1]);
+    saveState(true); renderFullscreenPmBody(f); renderFriends();
+    return;
+  }
+  const nob = getNobilityObj();
+  addChat(nob ? nob.name : '會員', state.user.nick, `[貼圖:${stickerObj.name}]`, { senderId: state.user.id, stickerImg: stickerObj.img, stickerName: stickerObj.name });
+  saveState(true);
+}
+
+function openRelationshipBindModal(targetId, targetNick) {
+  const ringItems = state.backpack.filter(it => (it.category === 'ring' || it.relType) && (it.count || 0) > 0);
+  if (!ringItems.length) { showToast('背包中沒有戒指，請先前往「商城 → 戒指」購買'); return; }
+  const optionsHtml = ringItems.map(it => {
+    const rt = RELATIONSHIP_TYPES.find(x => x.key === it.relType) || RELATIONSHIP_TYPES[0];
+    return `<option value="${it.id}">${it.icon || rt.defaultIcon} ${it.name} (${rt.label} · 擁有 ${it.count} 個)</option>`;
+  }).join('');
+  openModal(`💍 與「${targetNick}」綁定親密關係`, `
+    <div style="font-size:11px;color:var(--text-muted);margin-bottom:6px;">選擇背包中的戒指（送出申請後需對方確認綁定）：</div>
+    <select id="bind-ring-select" class="field-select">${optionsHtml}</select>
+    <button class="primary-btn" onclick="sendRelationshipBindRequest('${targetId}', '${targetNick}')">送出關係綁定申請</button>
+  `);
+}
+
+function sendRelationshipBindRequest(targetId, targetNick) {
+  const bagId = document.getElementById('bind-ring-select').value;
+  const item = state.backpack.find(x => x.id === bagId && (x.count || 0) > 0);
+  if (!item) { showToast('戒指數量不足'); return; }
+  const rt = RELATIONSHIP_TYPES.find(x => x.key === item.relType) || RELATIONSHIP_TYPES[0];
+  item.count -= 1;
+  state.backpack = state.backpack.filter(x => (x.count || 0) > 0);
+  const reqPayload = {
+    fromId: state.user.id, fromNick: state.user.nick,
+    targetId, targetNick,
+    relType: rt.key, relLabel: rt.label,
+    ringName: item.name, icon: item.icon || rt.defaultIcon
+  };
+  addChat('關係申請', state.user.nick, `向【${targetNick}】發起【${rt.label}】關係綁定（${item.name}）！`, { relRequest: reqPayload });
+  const peer = state.players[targetId];
+  if (peer) {
+    peer.pendingRelRequests = peer.pendingRelRequests || [];
+    peer.pendingRelRequests.push(reqPayload);
+    peer.updatedAt = Date.now();
+    peer._dirty = true;
+  }
+  saveState(true); closeModal();
+  showToast(`已向「${targetNick}」送出【${rt.label}】綁定申請`);
+}
+
+function acceptRelationshipRequest(chatId) {
+  const msg = state.chats.find(c => c.id === chatId && c.relRequest);
+  if (!msg || !msg.relRequest) return;
+  const req = msg.relRequest;
+  if (req.targetId !== state.user.id) { showToast('只有被邀請方可以確認綁定'); return; }
+  state.user.relationships = state.user.relationships || [];
+  if (!state.user.relationships.some(r => r.targetId === req.fromId && r.relType === req.relType)) {
+    state.user.relationships.push({ targetId: req.fromId, targetNick: req.fromNick, relType: req.relType, icon: req.icon, ringName: req.ringName });
+  }
+  const peer = state.players[req.fromId];
+  if (peer) {
+    peer.relationships = peer.relationships || [];
+    if (!peer.relationships.some(r => r.targetId === state.user.id && r.relType === req.relType)) {
+      peer.relationships.push({ targetId: state.user.id, targetNick: state.user.nick, relType: req.relType, icon: req.icon, ringName: req.ringName });
+    }
+    peer.updatedAt = Date.now();
+    peer._dirty = true;
+  }
+  msg.relRequest = null;
+  msg.text += `（✅ 已確認綁定 ${req.relLabel}）`;
+  saveState(true); renderChats();
+  showToast(`🎉 已與「${req.fromNick}」正式綁定【${req.relLabel}】！`);
+}
+
+function getAllWheelCells() { return Array.from(document.querySelectorAll('#wheel-grid .animal-cell')); }
+
+function clearWheelHighlights() {
+  getAllWheelCells().forEach(c => c.classList.remove('cursor', 'winner'));
+}
+
+function renderWheel() {
+  const grid = document.getElementById('wheel-grid');
+  if (!grid) return;
+  grid.innerHTML = ANIMALS.map(a => {
+    const betAmt = state.currentBets[a.id] || 0;
+    const isSel = betAmt > 0;
+    return `
+      <div class="animal-cell ${isSel ? 'selected' : ''}" data-animal-id="${a.id}" onclick="placeBet(${a.id})">
+        <span class="animal-mult">${a.mult}倍</span>
+        <div class="animal-emoji">${a.emoji}</div>
+        <div class="animal-name">${a.name}</div>
+        <div class="animal-bet">${betAmt > 0 ? '💎' + formatNum(betAmt) : ''}</div>
+      </div>
+    `;
+  }).join('');
+}
+
+function selectChip(amt, el) {
+  state.selectedChip = amt;
+  document.querySelectorAll('.chip-btn[data-chip]').forEach(b => b.classList.remove('active'));
+  if (el) el.classList.add('active');
+}
+
+function placeBet(animalId) {
+  if (!state.isAuthenticated || !state.user.id) { showToast('請先登入帳號'); return; }
+  const amt = state.selectedChip || 50;
+  if (state.user.diamonds < amt) { showToast('鑽石不足'); return; }
+  state.user.diamonds -= amt;
+  recordDiamondSpend(amt);
+  state.currentBets[animalId] = (state.currentBets[animalId] || 0) + amt;
+  renderProfile(); renderWheel(); saveState(true);
+}
+
+function repeatLastBet() {
+  if (!state.isAuthenticated || !state.user.id) { showToast('請先登入帳號'); return; }
+  const entries = Object.entries(state.lastBets || {});
+  if (!entries.length) { showToast('尚無上一局投注紀錄'); return; }
+  const totalNeeded = entries.reduce((s, [, v]) => s + Number(v || 0), 0);
+  if (state.user.diamonds < totalNeeded) { showToast('鑽石不足，無法重複投注'); return; }
+  state.user.diamonds -= totalNeeded;
+  recordDiamondSpend(totalNeeded);
+  entries.forEach(([k, v]) => { state.currentBets[k] = (state.currentBets[k] || 0) + Number(v || 0); });
+  renderProfile(); renderWheel(); saveState(true);
+  showToast('已重複上一局投注 💎' + formatNum(totalNeeded));
+}
+
+function settleRound(settledRoundNum) {
+  const targetRound = Number(settledRoundNum || state.roundIndex || 1);
+  const outcome = computeDeterministicRoundOutcome(targetRound, state.specialGroupProbs);
+  const winningIds = outcome.winningIds;
+  const primaryWinner = outcome.primaryWinner;
+  const histIcon = outcome.icon;
+  const histLabel = outcome.label;
+
+  let totalWin = 0;
+  winningIds.forEach(wid => {
+    const a = ANIMALS[wid];
+    const myBetOnThis = Number(state.currentBets[wid] || 0);
+    if (myBetOnThis > 0 && a) totalWin += myBetOnThis * a.mult;
+  });
+
+  if (Object.keys(state.currentBets).length > 0) state.lastBets = Object.assign({}, state.currentBets);
+  state.currentBets = {};
+
+  if (totalWin > 0 && state.isAuthenticated && state.user.id) {
+    state.user.diamonds += totalWin;
+    state.user.majiWonDiamonds = Number(state.user.majiWonDiamonds || 0) + totalWin;
+    checkAndUnlockBadgeTasksForRec(state.user, true);
+    syncUserToLeaderboard();
+    showToast(`🎉 恭喜第 ${targetRound} 輪開出 ${histLabel}，贏得 💎${formatNum(totalWin)}！`);
+  }
+
+  const nextCycle = getGlobalCycleInfo(Date.now());
+  state.roundIndex = nextCycle.cycleIndex;
+  state.countdown = nextCycle.remainingSec;
+  state.history = buildSyncedHistoryUpTo(state.roundIndex, state.specialGroupProbs);
+
+  renderProfile(); renderWheel(); renderHistory(); renderLeaderboard();
+  saveState(true);
+
+  const cells = getAllWheelCells();
+  if (cells.length) {
+    state.isSpinning = true;
+    let step = 0;
+    const totalSteps = 14;
+    const runAnim = () => {
+      clearWheelHighlights();
+      const curCell = cells[step % cells.length];
+      if (curCell) curCell.classList.add('cursor');
+      step++;
+      if (step < totalSteps) {
+        setTimeout(runAnim, 45);
+      } else {
+        clearWheelHighlights();
+        winningIds.forEach(wid => {
+          const wCell = document.querySelector(`#wheel-grid .animal-cell[data-animal-id="${wid}"]`);
+          if (wCell) wCell.classList.add('winner');
+        });
+        setTimeout(() => {
+          clearWheelHighlights();
+          state.isSpinning = false;
+        }, 900);
+      }
+    };
+    runAnim();
+  }
+}
+
+function renderHistory() {
+  const el = document.getElementById('history-icons');
+  if (!el) return;
+  const syncedHist = buildSyncedHistoryUpTo(state.roundIndex, state.specialGroupProbs);
+  state.history = syncedHist;
+  el.innerHTML = syncedHist.slice(0, 12).map(h => `<span class="hist-badge">${getHistoryIconOnly(h)}</span>`).join('');
+}
+
+function openHistoryModal() {
+  const syncedHist = buildSyncedHistoryUpTo(state.roundIndex, state.specialGroupProbs);
+  state.history = syncedHist;
+  const rows = syncedHist.map(h => `<div class="list-item" style="margin-bottom:6px;"><span>第 ${h.round} 輪</span><b>${h.label || getHistoryIconOnly(h)}</b></div>`).join('');
+  openModal('📜 往輪開獎記錄（全服同步·最近50輪）', rows || '<div style="font-size:12px;">尚無記錄</div>');
+}
+
+function renderLeaderboard() {
+  syncUserToLeaderboard();
+  const list = document.getElementById('leaderboard-list');
+  if (!list) return;
+  const top10 = (state.leaderboard || []).slice().sort((a, b) => b.win - a.win).slice(0, 10);
+  if (!top10.length) {
+    list.innerHTML = `<div style="font-size:11px;color:var(--text-muted);text-align:center;padding:12px;">目前尚無玩家在企鵝的麻吉贏得鑽石</div>`;
+    return;
+  }
+  const medals = ['🥇', '🥈', '🥉'];
+  list.innerHTML = top10.map((row, idx) => `
+    <div class="list-item" style="cursor:pointer;" onclick="openPlayerHomepage('${row.id}')">
+      <div style="display:flex;align-items:center;gap:8px;">
+        <span style="font-size:15px;">${medals[idx] || ('#' + (idx + 1))}</span>
+        <div>
+          <div style="font-size:12px;font-weight:800;">${row.nick}</div>
+          <div style="font-size:10px;color:var(--text-muted);">ID: ${row.id}</div>
+        </div>
+      </div>
+      <b style="color:var(--gold-hi);font-size:12px;">💎 ${formatNum(row.win)}</b>
+    </div>
+  `).join('');
+}
+
+setInterval(() => {
+  const nowCycle = getGlobalCycleInfo(Date.now());
+  if (nowCycle.cycleIndex > state.roundIndex && !state.isSpinning) {
+    const completedRound = state.roundIndex;
+    settleRound(completedRound);
+  } else if (!state.isSpinning) {
+    state.roundIndex = nowCycle.cycleIndex;
+    state.countdown = nowCycle.remainingSec;
+  }
+  const rLbl = document.getElementById('round-label');
+  const tPill = document.getElementById('game-timer-pill');
+  if (rLbl) rLbl.textContent = `今日第 ${state.roundIndex} 輪`;
+  if (tPill) tPill.textContent = `本輪剩餘 ${state.countdown}s`;
+}, 250);
+
+function toggleBoxMenu(open) {
+  state.boxMenuOpen = Boolean(open);
+  const expCard = document.getElementById('box-expanded-card');
+  const dualRow = document.getElementById('hall-main-dual-row');
+  const majiCard = document.getElementById('maji-expanded-card');
+  if (expCard) expCard.style.display = state.boxMenuOpen ? 'flex' : 'none';
+  if (state.boxMenuOpen) {
+    state.majiExpanded = false;
+    if (majiCard) majiCard.style.display = 'none';
+    if (dualRow) dualRow.style.display = 'none';
+    renderBlindboxes();
+  } else if (!state.majiExpanded && dualRow) {
+    dualRow.style.display = 'grid';
+  }
 }
 
 function enterMajiMenu() {
   state.majiExpanded = true;
   state.boxMenuOpen = false;
-  syncHallMenuVisibility();
-  saveState(false);
+  const expBox = document.getElementById('box-expanded-card');
+  const dualRow = document.getElementById('hall-main-dual-row');
+  const majiCard = document.getElementById('maji-expanded-card');
+  if (expBox) expBox.style.display = 'none';
+  if (dualRow) dualRow.style.display = 'none';
+  if (majiCard) majiCard.style.display = 'flex';
+  switchMajiSubTab(state.majiSubTab || 'wheel');
 }
 
 function collapseMajiMenu() {
   state.majiExpanded = false;
-  syncHallMenuVisibility();
-  saveState(false);
-}
-
-function syncHallMenuVisibility() {
-  const profCard = document.getElementById('hall-profile-card');
-  const topDualRow = document.getElementById('hall-top-dual-row');
-  const mainDualRow = document.getElementById('hall-main-dual-row');
-  const boxCard = document.getElementById('box-expanded-card');
   const majiCard = document.getElementById('maji-expanded-card');
-  const customGamesBox = document.getElementById('hall-custom-games-container');
-  const onlineExpCard = document.getElementById('online-friends-expanded-card');
-
-  const isFullscreenSubMenu = Boolean(state.boxMenuOpen || state.majiExpanded);
-  if (profCard) profCard.style.display = isFullscreenSubMenu ? 'none' : 'block';
-  if (topDualRow) topDualRow.style.display = isFullscreenSubMenu ? 'none' : 'grid';
-  if (mainDualRow) mainDualRow.style.display = isFullscreenSubMenu ? 'none' : 'grid';
-  if (customGamesBox) customGamesBox.style.display = isFullscreenSubMenu ? 'none' : 'flex';
-  if (onlineExpCard) onlineExpCard.style.display = (!isFullscreenSubMenu && state.onlineFriendsOpen) ? 'block' : 'none';
-
-  if (boxCard) boxCard.style.display = state.boxMenuOpen ? 'flex' : 'none';
-  if (majiCard) majiCard.style.display = state.majiExpanded ? 'flex' : 'none';
+  const dualRow = document.getElementById('hall-main-dual-row');
+  if (majiCard) majiCard.style.display = 'none';
+  if (dualRow && !state.boxMenuOpen) dualRow.style.display = 'grid';
 }
 
 function switchMajiSubTab(sub) {
@@ -3682,108 +4024,109 @@ function switchMajiSubTab(sub) {
   document.getElementById('subtab-rank-btn').classList.toggle('active', sub === 'rank');
   document.getElementById('maji-sub-wheel').style.display = sub === 'wheel' ? 'block' : 'none';
   document.getElementById('maji-sub-rank').style.display = sub === 'rank' ? 'block' : 'none';
-  if (sub === 'rank') {
-    if (getFirebaseRootUrl()) pullCloudOnce();
-    syncUserToLeaderboard();
-    renderLeaderboard();
-  }
+  if (sub === 'rank') renderLeaderboard();
+  else { renderWheel(); renderHistory(); }
 }
 
 function renderBlindboxes() {
   const grid = document.getElementById('blindbox-grid');
   if (!grid) return;
   grid.innerHTML = state.blindboxes.map((b, idx) => {
-    const iconHtml = b.img ? `<img src="${b.img}" class="thumb-img" alt="${b.name}" />` : b.icon;
+    const probText = (b.rewards || []).map(r => `${r.name} ${r.prob}%`).join(' / ');
     return `
       <div class="box-card">
-        <div class="box-icon">${iconHtml}</div>
-        <div class="box-title">${b.name}</div>
-        <div class="box-price">💎 ${formatNum(b.price)} / 抽</div>
+        <div>
+          <div class="box-icon">${b.icon}</div>
+          <div class="box-title">${b.name}</div>
+          <div class="box-price">💎 ${formatNum(b.price)} / 次</div>
+          <div style="font-size:9px;color:var(--text-muted);margin-top:3px;line-height:1.3;">機率：${probText}</div>
+        </div>
         <div class="box-btns">
-          <button class="box-open-btn" onclick="openBlindbox(${idx}, 1)">單抽</button>
-          <button class="box-open-btn ten" onclick="openBlindbox(${idx}, 10)">十連抽</button>
+          <button class="box-open-btn" onclick="openBox(${idx}, 1)">抽1次</button>
+          <button class="box-open-btn ten" onclick="openBox(${idx}, 10)">10連抽</button>
         </div>
       </div>
     `;
   }).join('');
 }
 
-function rollBlindboxOnce(box) {
-  const r = Math.random() * 100;
-  let acc = 0;
-  for (const item of box.rewards) { acc += Number(item.prob || 0); if (r <= acc) return item; }
-  return box.rewards[box.rewards.length - 1];
+function rollSingleReward(rewards) {
+  const total = rewards.reduce((s, r) => s + Number(r.prob || 0), 0) || 100;
+  let roll = Math.random() * total;
+  for (const r of rewards) {
+    roll -= Number(r.prob || 0);
+    if (roll <= 0) return r;
+  }
+  return rewards[rewards.length - 1];
 }
 
-function addItemToBackpack(item) {
-  const existing = state.backpack.find(x => x.name === item.name && x.icon === item.icon);
-  if (existing) existing.count = (existing.count || 1) + 1;
-  else state.backpack.push({ id: 'bag_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6), name: item.name, icon: item.icon, value: item.value || 0, count: 1 });
+function addBackpackItem(item) {
+  const ex = state.backpack.find(x => x.name === item.name);
+  if (ex) ex.count = (ex.count || 1) + 1;
+  else state.backpack.push({ id: 'bag_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6), name: item.name, icon: item.icon, category: item.category || 'box', relType: item.relType || '', count: 1 });
 }
 
-function openBlindbox(boxIdx, times = 1) {
-  const box = state.blindboxes[boxIdx];
-  if (!box) return;
-  const totalCost = box.price * times;
-  if (state.user.diamonds < totalCost) { showToast(`鑽石不足，需要 💎${formatNum(totalCost)}`); return; }
-  state.user.diamonds -= totalCost;
-  recordDiamondSpend(totalCost);
-
+function openBox(boxIdx, times) {
+  if (!state.isAuthenticated || !state.user.id) { showToast('請先登入帳號'); return; }
+  const b = state.blindboxes[boxIdx];
+  if (!b) return;
+  const cost = b.price * times;
+  if (state.user.diamonds < cost) { showToast('鑽石不足'); return; }
+  state.user.diamonds -= cost;
+  recordDiamondSpend(cost);
   const results = [];
   for (let i = 0; i < times; i++) {
-    const picked = rollBlindboxOnce(box);
+    const picked = rollSingleReward(b.rewards);
     results.push(picked);
-    addItemToBackpack(picked);
+    addBackpackItem(picked);
     if (picked.isGrand) {
-      const msg = `🎉 全服飄屏！恭喜【${state.user.nick}】在「${box.name}」抽中大獎 ${picked.icon} ${picked.name}！`;
-      enqueueMarqueeBanner(msg, { ts: Date.now() });
-      addChat('盲盒大獎', '系統公告', msg);
+      triggerJackpotMarquee(`🌟 盲盒大獎！恭喜【${state.user.nick}】在「${b.name}」抽中稀有大獎「${picked.name}」！`);
     }
   }
   renderProfile(); saveState(true);
-  if (times === 1) {
-    const one = results[0];
-    openModal(`🎁 開啟 ${box.name}`, `<div style="text-align:center;padding:8px 0;"><div style="font-size:44px;">${one.icon}</div><div style="font-size:15px;font-weight:900;margin-top:6px;">${one.name}</div><div style="font-size:11px;color:#34d399;margin-top:4px;">已放入背包，可前往「背包」查看或出售</div></div>`);
-  } else {
-    const listHtml = results.map((it, i) => `<div class="list-item" style="margin-bottom:5px;"><span>#${i + 1} ${it.icon} <b>${it.name}</b></span><span style="color:var(--gold-hi);font-size:11px;">${it.isGrand ? '★ 大獎' : '已入包'}</span></div>`).join('');
-    openModal(`🎁 ${box.name} 十連抽結果`, `<div style="max-height:260px;overflow-y:auto;">${listHtml}</div>`);
-  }
+  openModal(`🎉 ${b.name} ${times}連抽結果（已入背包）`, results.map(r => `<div class="list-item" style="margin-bottom:6px;"><span>${r.icon} <b>${r.name}</b> ${r.isGrand ? '<span class="mini-chip gold">大獎</span>' : ''}</span><span style="color:var(--gold-hi);font-size:11px;">已入背包</span></div>`).join(''));
 }
 
 function openBackpackModal() {
-  const totalCount = state.backpack.reduce((s, x) => s + (x.count || 1), 0);
-  if (!totalCount) {
-    openModal('🎒 我的背包', `<div style="font-size:12px;color:var(--text-muted);text-align:center;padding:18px 8px;">背包目前空空如也，快去「海洋盲盒」或「商城」獲得道具吧！</div>`);
-    return;
-  }
-  const html = state.backpack.filter(x => (x.count || 0) > 0).map((item, idx) => `
-    <div class="list-item" style="margin-bottom:6px;">
-      <div>
-        <div style="font-size:12px;font-weight:800;">${item.icon} ${item.name} ×${item.count || 1}</div>
-        <div style="font-size:10px;color:var(--gold-hi);">回收可換 💎${formatNum(item.value || 50)} / 個</div>
+  if (!state.backpack.length) { openModal('🎒 我的背包', '<div style="font-size:12px;color:var(--text-muted);text-align:center;padding:14px;">背包目前空空的，快去開盲盒或逛商城吧！</div>'); return; }
+  const rows = state.backpack.map(it => {
+    const equipBtn = it.category === 'bubble'
+      ? `<button class="mini-chip gold" onclick="equipBackpackBubble('${it.name}')">穿戴氣泡</button>`
+      : (it.category === 'frame' ? `<button class="mini-chip gold" onclick="equipBackpackFrame('${it.name}')">穿戴頭像框</button>` : '');
+    return `
+      <div class="list-item" style="margin-bottom:6px;">
+        <span>${it.icon} <b>${it.name}</b></span>
+        <div style="display:flex;align-items:center;gap:6px;">
+          ${equipBtn}
+          <span class="mini-chip gold">x${it.count || 1}</span>
+        </div>
       </div>
-      <button class="mini-chip gold" onclick="sellBackpackItem(${idx})">出售</button>
-    </div>
-  `).join('');
-  openModal(`🎒 我的背包（共 ${totalCount} 件）`, html);
+    `;
+  }).join('');
+  openModal('🎒 我的背包', rows);
 }
 
-function sellBackpackItem(idx) {
-  const item = state.backpack[idx];
-  if (!item || (item.count || 0) <= 0) return;
-  const gain = Number(item.value || 50);
-  item.count -= 1;
-  if (item.count <= 0) state.backpack.splice(idx, 1);
-  state.user.diamonds += gain;
-  renderProfile(); saveState(true); openBackpackModal();
-  showToast(`已出售「${item.name}」，獲得 +💎${formatNum(gain)}`);
+function equipBackpackBubble(itemName) {
+  const b = BUBBLE_PRESETS.find(x => x.name === itemName);
+  if (!b) return;
+  state.user.equippedBubble = b.id;
+  saveState(true); closeModal();
+  showToast(`已穿戴聊天氣泡【${b.name}】`);
+}
+
+function equipBackpackFrame(itemName) {
+  const f = FRAME_PRESETS.find(x => x.name === itemName);
+  if (!f) return;
+  state.user.equippedFrame = f.id;
+  renderProfile(); saveState(true); closeModal();
+  showToast(`已穿戴頭像框【${f.name}】`);
 }
 
 function switchShopCategory(cat) {
-  state.shopCategory = cat || 'ring';
+  state.shopCategory = cat;
   ['ring', 'bubble', 'frame'].forEach(k => {
     const btn = document.getElementById('shop-cat-' + k);
-    if (btn) btn.classList.toggle('active', k === state.shopCategory);
+    if (btn) btn.classList.toggle('active', k === cat);
   });
   renderShop();
 }
@@ -3792,141 +4135,192 @@ function renderShop() {
   const grid = document.getElementById('shop-grid');
   if (!grid) return;
   const cat = state.shopCategory || 'ring';
-  const items = state.shopItems.filter(it => (it.category || 'ring') === cat);
-  grid.innerHTML = items.map((it) => {
-    const realIdx = state.shopItems.indexOf(it);
-    let previewHtml = '';
+  const filtered = state.shopItems.filter(it => (it.category || 'ring') === cat);
+  if (!filtered.length) {
+    grid.innerHTML = `<div style="font-size:12px;color:var(--text-muted);grid-column:1/-1;text-align:center;padding:12px;">此分類目前尚無商品</div>`;
+    return;
+  }
+  grid.innerHTML = filtered.map(it => {
+    const realIdx = state.shopItems.findIndex(x => x.id === it.id);
+    let previewHtml = `<div class="box-icon">${it.img ? `<img class="thumb-img" src="${it.img}" alt="${it.name}" />` : it.icon}</div>`;
     if (cat === 'bubble') {
-      const b = getBubbleObj(it.bubbleId);
+      const bObj = getBubbleObj(it.bubbleId);
       previewHtml = `
         <div class="shop-preview-box">
-          <span class="shop-bubble-sample" style="background:${b ? b.bg : 'rgba(139,92,246,0.28)'};border:1.5px solid ${b ? b.border : '#a78bfa'};color:${b ? b.text : '#fff'};">${b ? b.icon : '💬'} 企鵝你好</span>
+          <div class="shop-bubble-sample" style="${bObj ? `background:${bObj.bg};border:1.5px solid ${bObj.border};color:${bObj.text};` : ''}">${it.icon} ${it.name}</div>
         </div>
       `;
     } else if (cat === 'frame') {
-      const f = getFrameObj(it.frameId);
+      const fObj = getFrameObj(it.frameId);
       previewHtml = `
         <div class="shop-preview-box">
-          <div class="shop-frame-sample" style="border-color:${f ? f.ringColor : '#fbbf24'};box-shadow:0 0 10px ${f ? f.ringColor : '#fbbf24'}66;">${f ? f.icon : '🖼️'}</div>
+          <div class="shop-frame-sample" style="${fObj ? `border-color:${fObj.ringColor};box-shadow:0 0 10px ${fObj.ringColor}66;` : ''}">${it.icon}</div>
         </div>
       `;
-    } else {
-      const iconHtml = it.img ? `<img src="${it.img}" class="thumb-img" alt="${it.name}" />` : it.icon;
-      previewHtml = `<div class="box-icon">${iconHtml}</div>`;
     }
-
     return `
       <div class="shop-card">
-        ${previewHtml}
-        <div class="shop-title">${it.name}</div>
-        <div class="shop-price">💎 ${formatNum(it.price)}</div>
-        <button class="box-open-btn" onclick="buyShopItem(${realIdx})">購買入包</button>
+        <div>
+          ${previewHtml}
+          <div class="shop-title" style="margin-top:4px;">${it.name}</div>
+          <div class="shop-price">💎 ${formatNum(it.price)}</div>
+        </div>
+        <button class="box-open-btn ten" onclick="buyShopItem(${realIdx})">購買入背包</button>
       </div>
     `;
   }).join('');
 }
 
 function buyShopItem(idx) {
+  if (!state.isAuthenticated || !state.user.id) { showToast('請先登入帳號'); return; }
   const it = state.shopItems[idx];
   if (!it) return;
   if (state.user.diamonds < it.price) { showToast('鑽石不足'); return; }
   state.user.diamonds -= it.price;
   recordDiamondSpend(it.price);
-  addItemToBackpack({ name: it.name, icon: it.icon, value: Math.max(10, Math.floor(it.price * 0.5)) });
+  addBackpackItem(it);
   renderProfile(); saveState(true);
-  showToast(`已購買「${it.name}」，放入背包（可在「個人主頁 → 我的裝扮」穿戴）`);
+  showToast(`已購買「${it.name}」並放入背包`);
 }
 
 function renderGifts() {
   const grid = document.getElementById('gift-grid');
   if (!grid) return;
-  grid.innerHTML = state.gifts.map((g, idx) => {
-    const iconHtml = g.img ? `<img src="${g.img}" class="thumb-img" alt="${g.name}" />` : g.icon;
-    return `
-      <div class="gift-card" onclick="openSendGiftModal(${idx})">
-        <div class="gift-icon">${iconHtml}</div>
-        <div class="gift-name">${g.name}</div>
-        <div class="gift-cost">💎 ${formatNum(g.price)}</div>
-      </div>
-    `;
-  }).join('');
+  grid.innerHTML = state.gifts.map((g, idx) => `
+    <div class="gift-card" onclick="openSendGiftModal(${idx})">
+      <div class="gift-icon">${g.img ? `<img class="thumb-img" src="${g.img}" alt="${g.name}" />` : g.icon}</div>
+      <div class="gift-name">${g.name}</div>
+      <div class="gift-cost">💎 ${formatNum(g.price)}</div>
+    </div>
+  `).join('');
 }
 
-function openSendGiftModal(giftIdx) {
+function openSendGiftModal(giftIdx, presetTargetId = '') {
+  if (!state.isAuthenticated || !state.user.id) { showToast('請先登入帳號'); return; }
   const g = state.gifts[giftIdx];
   if (!g) return;
   const targets = [{ id: state.user.id, nick: state.user.nick + '（自己）' }];
-  state.friends.forEach(f => targets.push({ id: f.id, nick: f.nick }));
-  Object.values(state.players || {}).forEach(p => {
-    if (p && p.id && !targets.some(t => t.id === p.id)) targets.push({ id: p.id, nick: `${p.nick} (${p.id})` });
+  state.friends.forEach(f => {
+    const peer = state.players[f.id] || f;
+    targets.push({ id: f.id, nick: peer.nick || f.nick });
   });
-  openModal(`🎁 送出 ${g.icon} ${g.name}`, `
-    <div style="font-size:11px;color:var(--text-muted);margin-bottom:4px;">選擇接收對象</div>
-    <select id="gift-target-select" class="field-select">${targets.map(t => `<option value="${t.id}">${t.nick}</option>`).join('')}</select>
-    <div style="font-size:11px;color:var(--text-muted);margin-bottom:4px;">送禮數量</div>
-    <input id="gift-qty-input" type="number" min="1" value="1" class="field-input" />
-    <button class="primary-btn" onclick="confirmSendGift(${giftIdx})">確認送出禮物</button>
+  Object.values(state.players || {}).forEach(p => {
+    if (p && p.id && p.id !== state.user.id && !targets.some(t => t.id === p.id)) {
+      targets.push({ id: p.id, nick: p.nick || getDefaultNickForId(p.id) });
+    }
+  });
+  const opts = targets.map(t => `<option value="${t.id}" ${presetTargetId === t.id ? 'selected' : ''}>${t.nick}</option>`).join('');
+  openModal(`🎁 送出「${g.name}」`, `
+    <div style="font-size:12px;margin-bottom:8px;">單價：💎 <b>${formatNum(g.price)}</b>（超過 50 萬全服飄屏 5 秒）</div>
+    <select id="gift-target-select" class="field-select">${opts}</select>
+    <input id="gift-count-input" type="number" min="1" value="1" class="field-input" placeholder="輸入數量" />
+    <button class="primary-btn" onclick="confirmSendGift(${giftIdx})">確認送禮</button>
   `);
+}
+
+function openRoomMicGiftModal() {
+  const micPeople = [];
+  (state.hostMics || []).forEach(hm => {
+    if (hm && hm.id && hm.nick && hm.id !== state.user.id) micPeople.push({ id: hm.id, nick: `👑主持 ${hm.nick}` });
+  });
+  state.mics.forEach((m, i) => {
+    if (m && m.id && m.nick && m.id !== state.user.id && !micPeople.some(x => x.id === m.id)) {
+      micPeople.push({ id: m.id, nick: `🎙️${i + 1}號麥 ${m.nick}` });
+    }
+  });
+  if (!micPeople.length) { showToast('目前麥上沒有其他玩家可送禮'); return; }
+  const peopleOpts = micPeople.map(p => `<option value="${p.id}">${p.nick}</option>`).join('');
+  const giftOpts = state.gifts.map((g, idx) => `<option value="${idx}">${g.icon} ${g.name} (💎${formatNum(g.price)})</option>`).join('');
+  openModal('🎁 麥上送禮', `
+    <div style="font-size:11px;color:var(--text-muted);margin-bottom:4px;">選擇麥上玩家</div>
+    <select id="room-mic-target" class="field-select">${peopleOpts}</select>
+    <div style="font-size:11px;color:var(--text-muted);margin-bottom:4px;">選擇禮物</div>
+    <select id="room-mic-gift" class="field-select">${giftOpts}</select>
+    <div style="font-size:11px;color:var(--text-muted);margin-bottom:4px;">禮物數量</div>
+    <input id="room-mic-count" type="number" min="1" value="1" class="field-input" />
+    <button class="primary-btn" onclick="confirmRoomMicGift()">立即送出麥上禮物</button>
+  `);
+}
+
+function confirmRoomMicGift() {
+  const targetId = document.getElementById('room-mic-target').value;
+  const giftIdx = Number(document.getElementById('room-mic-gift').value || 0);
+  const count = Math.max(1, Number(document.getElementById('room-mic-count').value || 1));
+  const g = state.gifts[giftIdx];
+  if (!g) return;
+  const total = g.price * count;
+  if (state.user.diamonds < total) { showToast('鑽石不足'); return; }
+  state.user.diamonds -= total;
+  recordDiamondSpend(total);
+  state.user.wealthExp = Number(state.user.wealthExp || 0) + total;
+  addGiftWealth(total);
+
+  const peer = state.players[targetId];
+  const receiverNick = peer ? peer.nick : '麥上玩家';
+  if (peer) {
+    peer.charmExp = Number(peer.charmExp || 0) + total;
+    peer.totalReceivedGiftDiamonds = Number(peer.totalReceivedGiftDiamonds || 0) + total;
+    peer.litGifts = Array.from(new Set([...(peer.litGifts || []), g.id]));
+    peer.giftReceivedCounts = peer.giftReceivedCounts || {};
+    peer.giftReceivedCounts[g.id] = Number(peer.giftReceivedCounts[g.id] || 0) + count;
+    checkAndUnlockBadgeTasksForRec(peer, false);
+    peer.updatedAt = Date.now();
+    peer._dirty = true;
+  }
+
+  state.user.giftSentRecords = state.user.giftSentRecords || [];
+  state.user.giftSentRecords.push({ toId: targetId, toNick: receiverNick, giftName: g.name, giftIcon: g.icon, count, totalPrice: total, ts: Date.now() });
+
+  addChat('麥上送禮', state.user.nick, `在麥上送給【${receiverNick}】「${g.name} x${count}」(💎${formatNum(total)})！`);
+  triggerOver500kGiftFloatBanner(state.user.nick, receiverNick, `「${g.name} x${count}」`, total);
+  checkMax666AndNotify('wealth', calcLevelInfo(state.user.wealthExp));
+  renderProfile(); saveState(true); closeModal();
+  showToast(`已送出「${g.name} x${count}」給 ${receiverNick}`);
 }
 
 function confirmSendGift(giftIdx) {
   const g = state.gifts[giftIdx];
-  if (!g) return;
   const targetId = document.getElementById('gift-target-select').value;
-  const qty = Math.max(1, parseInt(document.getElementById('gift-qty-input').value || '1', 10));
-  const totalCost = g.price * qty;
-  if (state.user.diamonds < totalCost) { showToast('鑽石不足'); return; }
+  const count = Math.max(1, Number(document.getElementById('gift-count-input').value || 1));
+  const total = g.price * count;
+  if (state.user.diamonds < total) { showToast('鑽石不足'); return; }
+  state.user.diamonds -= total;
+  recordDiamondSpend(total);
+  state.user.wealthExp = Number(state.user.wealthExp || 0) + total;
+  addGiftWealth(total);
 
-  state.user.diamonds -= totalCost;
-  recordDiamondSpend(totalCost);
-  addGiftWealth(totalCost);
-  state.user.wealthExp = Number(state.user.wealthExp || 0) + totalCost;
-
-  let targetNick = state.user.nick;
-  if (targetId === state.user.id) {
-    state.user.charmExp = Number(state.user.charmExp || 0) + totalCost;
-    state.user.totalReceivedGiftDiamonds = Number(state.user.totalReceivedGiftDiamonds || 0) + totalCost;
-    if (!state.user.litGifts.includes(g.id)) state.user.litGifts.push(g.id);
-    state.user.giftReceivedCounts = state.user.giftReceivedCounts || {};
-    state.user.giftReceivedCounts[g.id] = Number(state.user.giftReceivedCounts[g.id] || 0) + qty;
-    checkAndUnlockBadgeTasksForRec(state.user, true);
-  } else if (state.players[targetId]) {
-    const rec = state.players[targetId];
-    targetNick = rec.nick;
-    rec.charmExp = Number(rec.charmExp || 0) + totalCost;
-    rec.totalReceivedGiftDiamonds = Number(rec.totalReceivedGiftDiamonds || 0) + totalCost;
-    rec.litGifts = rec.litGifts || [];
-    if (!rec.litGifts.includes(g.id)) rec.litGifts.push(g.id);
-    rec.giftReceivedCounts = rec.giftReceivedCounts || {};
-    rec.giftReceivedCounts[g.id] = Number(rec.giftReceivedCounts[g.id] || 0) + qty;
-    rec.updatedAt = Date.now();
-    rec._dirty = true;
-    checkAndUnlockBadgeTasksForRec(rec, false);
+  const isToSelf = targetId === state.user.id;
+  const targetRec = isToSelf ? state.user : state.players[targetId];
+  const receiverNick = targetRec ? targetRec.nick : '玩家';
+  if (targetRec) {
+    targetRec.charmExp = Number(targetRec.charmExp || 0) + total;
+    targetRec.totalReceivedGiftDiamonds = Number(targetRec.totalReceivedGiftDiamonds || 0) + total;
+    targetRec.litGifts = Array.from(new Set([...(targetRec.litGifts || []), g.id]));
+    targetRec.giftReceivedCounts = targetRec.giftReceivedCounts || {};
+    targetRec.giftReceivedCounts[g.id] = Number(targetRec.giftReceivedCounts[g.id] || 0) + count;
+    checkAndUnlockBadgeTasksForRec(targetRec, isToSelf);
+    if (!isToSelf) { targetRec.updatedAt = Date.now(); targetRec._dirty = true; }
   }
 
   state.user.giftSentRecords = state.user.giftSentRecords || [];
-  state.user.giftSentRecords.push({
-    toId: targetId, toNick: targetNick,
-    giftId: g.id, giftName: g.name, giftIcon: g.icon,
-    count: qty, totalPrice: totalCost, ts: Date.now()
-  });
+  state.user.giftSentRecords.push({ toId: targetId, toNick: receiverNick, giftName: g.name, giftIcon: g.icon, count, totalPrice: total, ts: Date.now() });
 
-  addChat('禮物', state.user.nick, `送給 ${targetNick} ${g.icon} ${g.name} x${qty} (💎${formatNum(totalCost)})`);
-  triggerOver500kGiftFloatBanner(state.user.nick, targetNick, `${g.name} x${qty}`, totalCost);
+  addChat('禮物', state.user.nick, `送出「${g.name} x${count}」給【${receiverNick}】(💎${formatNum(total)})！`);
+  triggerOver500kGiftFloatBanner(state.user.nick, receiverNick, `「${g.name} x${count}」`, total);
   checkMax666AndNotify('wealth', calcLevelInfo(state.user.wealthExp));
   renderProfile(); saveState(true); closeModal();
-  showToast(`已送出 ${g.name} x${qty}`);
+  showToast(`已送出「${g.name} x${count}」`);
 }
 
-function renderShieldSvg(tier) {
-  if (tier.img) return `<div class="shield-1to1"><img src="${tier.img}" class="shield-img" alt="${tier.name}" /></div>`;
-  return `<div class="shield-1to1"><svg viewBox="0 0 100 100" width="72" height="72"><path d="M50 6 L86 20 V48 C86 71 69 87 50 95 C31 87 14 71 14 48 V20 Z" fill="${tier.c1}" stroke="#fde68a" stroke-width="4" /><polygon points="50,28 63,46 50,68 37,46" fill="${tier.gem}" stroke="#ffffff" stroke-width="2" /></svg></div>`;
+function renderShieldSvg(t) {
+  if (t.img) return `<div class="shield-1to1"><img class="shield-img" src="${t.img}" alt="${t.name}" /></div>`;
+  return `<div class="shield-1to1"><svg viewBox="0 0 100 100" width="68" height="68"><defs><linearGradient id="g_${t.id}" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="${t.c1}" /><stop offset="100%" stop-color="${t.c2}" /></linearGradient></defs><path d="M50 6 L86 20 V48 C86 71 69 87 50 95 C31 87 14 71 14 48 V20 Z" fill="url(#g_${t.id})" stroke="#fde68a" stroke-width="3.5" /><polygon points="50,27 64,46 50,69 36,46" fill="${t.gem}" stroke="#ffffff" stroke-width="2" /></svg></div>`;
 }
 
 function renderNobility() {
   const grid = document.getElementById('nobility-grid');
   if (!grid) return;
-  grid.innerHTML = state.nobilityTiers.map((t, idx) => {
+  grid.innerHTML = state.nobilityTiers.map(t => {
     const owned = state.user.nobility === t.id;
     return `
       <div class="nobility-card ${owned ? 'owned' : ''}">
@@ -3934,122 +4328,158 @@ function renderNobility() {
         <div class="nob-name">${t.name}</div>
         <div class="nob-price">💎 ${formatNum(t.price)}</div>
         <div class="nob-perk">${t.perk || ''}</div>
-        <button class="nob-btn" onclick="buyNobility(${idx})">${owned ? '已擁有' : '立即開通'}</button>
+        <button class="nob-btn" onclick="buyNobility('${t.id}')">${owned ? '已擁有' : '立即開通'}</button>
       </div>
     `;
   }).join('');
 }
 
-function buyNobility(idx) {
-  const t = state.nobilityTiers[idx];
+function buyNobility(id) {
+  if (!state.isAuthenticated || !state.user.id) { showToast('請先登入帳號'); return; }
+  const t = state.nobilityTiers.find(x => x.id === id);
   if (!t) return;
-  if (state.user.nobility === t.id) { showToast(`你已擁有 ${t.name} 爵位`); return; }
+  if (state.user.nobility === id) { showToast('您已擁有此爵位'); return; }
   if (state.user.diamonds < t.price) { showToast('鑽石不足，無法開通此爵位'); return; }
   state.user.diamonds -= t.price;
   recordDiamondSpend(t.price);
-  state.user.nobility = t.id;
-  const msg = `👑 全服飄屏！恭喜【${state.user.nick}】榮耀開通「${t.name}」爵位！`;
-  enqueueMarqueeBanner(msg, { ts: Date.now() });
-  renderProfile(); renderNobility(); addChat('爵位', '系統公告', msg); saveState(true); showToast(`成功開通 ${t.name} 爵位`);
+  state.user.nobility = id;
+  renderProfile(); renderNobility(); saveState(true);
+  showToast(`🎉 榮耀開通「${t.name}」爵位！`);
+}
+
+function addDemoFriend() {
+  if (!state.isAuthenticated || !state.user.id) { showToast('請先登入帳號'); return; }
+  openModal('＋ 搜尋 ID 加好友', `
+    <input id="friend-search-id" class="field-input" placeholder="輸入對方帳號 ID" />
+    <button class="primary-btn" onclick="confirmAddFriendById()">送出好友申請</button>
+  `);
+}
+
+function confirmAddFriendById() {
+  const targetId = document.getElementById('friend-search-id').value.trim();
+  if (!targetId) { showToast('請輸入對方 ID'); return; }
+  if (targetId === state.user.id) { showToast('不能加自己為好友'); return; }
+  if (state.friends.some(f => f.id === targetId)) { showToast('你們已經是好友了'); return; }
+  const targetPlayer = state.players[targetId];
+  if (!targetPlayer) { showToast('查無此已註冊帳號 ID，請確認對方已註冊登入'); return; }
+
+  const myReqEntry = { id: state.user.id, nick: state.user.nick, avatar: state.user.avatar || '🐧', ts: Date.now() };
+  targetPlayer.friendRequests = targetPlayer.friendRequests || [];
+  if (!targetPlayer.friendRequests.some(r => r.id === state.user.id)) {
+    targetPlayer.friendRequests.push(myReqEntry);
+    targetPlayer.unreadFriendsCount = Number(targetPlayer.unreadFriendsCount || 0) + 1;
+    targetPlayer.updatedAt = Date.now();
+    targetPlayer._dirty = true;
+  }
+  saveState(true); closeModal();
+  showToast(`已向「${targetPlayer.nick}」(${targetId}) 送出好友申請，等待對方確認`);
+}
+
+function acceptFriendRequest(reqId) {
+  const idx = (state.friendRequests || []).findIndex(r => r.id === reqId);
+  if (idx < 0) return;
+  const req = state.friendRequests[idx];
+  state.friendRequests.splice(idx, 1);
+
+  const peer = state.players[req.id] || {};
+  const peerNick = peer.nick || req.nick || ('玩家_' + req.id);
+  const peerAvatar = peer.avatar || req.avatar || '🐧';
+  const welcomeMsg = {
+    id: 'm_hello_' + Date.now() + '_' + Math.random().toString(36).slice(2, 5),
+    sender: state.user.nick,
+    senderId: state.user.id,
+    text: '我們成為好友啦！',
+    readBy: [state.user.id],
+    ts: Date.now()
+  };
+
+  if (!state.friends.some(f => f.id === req.id)) {
+    state.friends.push({ id: req.id, nick: peerNick, avatar: peerAvatar, messages: [welcomeMsg] });
+  }
+  if (state.players[req.id]) {
+    state.players[req.id].friends = state.players[req.id].friends || [];
+    if (!state.players[req.id].friends.some(f => f.id === state.user.id)) {
+      state.players[req.id].friends.push({
+        id: state.user.id, nick: state.user.nick, avatar: state.user.avatar || '🐧',
+        messages: [cloneSnapshot(welcomeMsg)]
+      });
+    }
+    state.players[req.id].updatedAt = Date.now();
+    state.players[req.id]._dirty = true;
+  }
+
+  renderFriends(); saveState(true);
+  showToast(`🎉 已與「${peerNick}」成為好友！`);
+}
+
+function rejectFriendRequest(reqId) {
+  state.friendRequests = (state.friendRequests || []).filter(r => r.id !== reqId);
+  renderFriends(); saveState(true);
+  showToast('已婉拒此好友申請');
 }
 
 function renderFriends() {
-  renderUnreadBadges();
-  const offBtn = document.getElementById('dnd-official-btn');
-  if (offBtn) { offBtn.textContent = state.user.dndOfficial ? '🔕 免打擾：開' : '🔔 通知中'; offBtn.classList.toggle('gold', !state.user.dndOfficial); }
-  const frBtn = document.getElementById('dnd-friends-btn');
-  if (frBtn) { frBtn.textContent = state.user.dndFriends ? '🔕 免打擾：開' : '🔔 聊天免打擾：關'; frBtn.classList.toggle('gold', Boolean(state.user.dndFriends)); }
-
-  const pinBanner = document.getElementById('official-pinned-banner');
-  if (pinBanner) pinBanner.textContent = state.officialPinnedAnnouncement ? `📌 置頂：${state.officialPinnedAnnouncement}` : '';
-
-  const latestOff = state.officialNotices[state.officialNotices.length - 1];
-  const prevEl = document.getElementById('official-latest-preview');
-  if (prevEl) prevEl.textContent = latestOff ? `[${latestOff.title}] ${latestOff.text}` : '尚無官方通知';
-
+  const reqCountEl = document.getElementById('friend-req-count');
+  const reqListEl = document.getElementById('friend-requests-list');
   const reqs = Array.isArray(state.friendRequests) ? state.friendRequests : [];
-  document.getElementById('friend-req-count').textContent = reqs.length;
-  document.getElementById('friend-requests-list').innerHTML = reqs.length
-    ? reqs.map((rq, rIdx) => `
-      <div class="list-item">
-        <div><div style="font-size:12px;font-weight:800;">${rq.nick} (${rq.id})</div><div style="font-size:10px;color:var(--text-muted);">請求加為好友</div></div>
-        <div style="display:flex;gap:5px;"><button class="mini-chip gold" onclick="acceptFriendRequest(${rIdx})">接受</button><button class="mini-chip" onclick="rejectFriendRequest(${rIdx})">拒絕</button></div>
-      </div>
-    `).join('')
-    : `<div style="font-size:11px;color:var(--text-muted);">目前沒有待確認的好友申請</div>`;
+  if (reqCountEl) reqCountEl.textContent = String(reqs.length);
+  if (reqListEl) {
+    reqListEl.innerHTML = reqs.length
+      ? reqs.map(r => `
+          <div class="list-item">
+            <div>
+              <div style="font-size:12px;font-weight:800;">${r.avatar || '🐧'} ${r.nick || ('玩家_' + r.id)} (${r.id})</div>
+              <div style="font-size:10px;color:var(--text-muted);">想加你為好友</div>
+            </div>
+            <div style="display:flex;gap:5px;">
+              <button class="mini-chip gold" onclick="acceptFriendRequest('${r.id}')">同意</button>
+              <button class="mini-chip" onclick="rejectFriendRequest('${r.id}')">拒絕</button>
+            </div>
+          </div>
+        `).join('')
+      : `<div style="font-size:11px;color:var(--text-muted);">目前沒有待確認的好友申請</div>`;
+  }
 
   const list = document.getElementById('friend-list');
-  if (!state.friends.length) {
-    list.innerHTML = `<div style="font-size:11px;color:var(--text-muted);">尚未新增好友，可點選「＋ 加好友」搜尋 ID 寄出申請</div>`;
-    renderOnlineFriendsCard();
-    return;
-  }
+  if (!list) return;
+  const pinnedBanner = document.getElementById('official-pinned-banner');
+  if (pinnedBanner) pinnedBanner.textContent = state.officialPinnedAnnouncement ? `📌 置頂公告：${state.officialPinnedAnnouncement}` : '';
+  const latestOff = state.officialNotices[state.officialNotices.length - 1];
+  const prevEl = document.getElementById('official-latest-preview');
+  if (prevEl) prevEl.textContent = latestOff ? `${latestOff.title}：${latestOff.text}` : '尚無官方通知';
+  const dndOffBtn = document.getElementById('dnd-official-btn');
+  if (dndOffBtn) dndOffBtn.textContent = state.user.dndOfficial ? '🔕 官方免打擾' : '🔔 通知中';
+  const dndFrBtn = document.getElementById('dnd-friends-btn');
+  if (dndFrBtn) dndFrBtn.textContent = state.user.dndFriends ? '🔕 聊天免打擾：開' : '🔔 聊天免打擾：關';
+
   list.innerHTML = state.friends.map((f, idx) => {
     const peer = state.players[f.id] || f;
-    const avHtml = peer.avatarImg ? `<img src="${peer.avatarImg}" alt="fav" />` : (peer.avatar || f.avatar || '🐧');
+    const fNick = peer.nick || f.nick;
+    const avHtml = peer.avatarImg ? `<img src="${peer.avatarImg}" alt="av" />` : (peer.avatar || f.avatar || '🐧');
     const unreadCnt = getFriendUnreadCount(f, state.user.id);
-    const badgeHtml = unreadCnt > 0 ? `<span class="pm-unread-pill">${unreadCnt > 99 ? '99+' : unreadCnt}</span>` : '';
+    const unreadPillHtml = unreadCnt > 0 ? `<span class="pm-unread-pill">${unreadCnt > 99 ? '99+' : unreadCnt}</span>` : '';
     return `
       <div class="list-item">
-        <div style="display:flex;align-items:center;gap:8px;cursor:pointer;" onclick="openPlayerHomepage('${f.id}')">
+        <div style="display:flex;align-items:center;gap:8px;cursor:pointer;min-width:0;flex:1;" onclick="openPlayerHomepage('${f.id}')">
           <div class="pm-av">${avHtml}</div>
-          <div>
-            <div style="font-size:12px;font-weight:800;display:flex;align-items:center;gap:6px;"><span>${peer.nick || f.nick}</span>${badgeHtml}</div>
-            <div style="font-size:10px;color:var(--text-muted);">ID: ${f.id} · 點頭貼看主頁</div>
+          <div style="min-width:0;flex:1;">
+            <div style="font-size:12px;font-weight:800;display:flex;align-items:center;gap:6px;">
+              <span>${fNick}</span>
+              ${unreadPillHtml}
+            </div>
+            <div style="font-size:10px;color:var(--text-muted);">ID: ${f.id} · 點擊看主頁</div>
           </div>
         </div>
-        <div style="display:flex;gap:5px;">
-          <button class="mini-chip gold" onclick="openPmModal(${idx})">私聊</button>
-          <button class="mini-chip" onclick="openInviteRelationModal(${idx})">💞 關係</button>
+        <div style="display:flex;gap:5px;flex-shrink:0;">
+          <button class="mini-chip" onclick="openRelationshipBindModal('${f.id}', '${fNick}')">💍 綁定</button>
+          <button class="mini-chip gold" onclick="openFullscreenPm(${idx})">私聊</button>
         </div>
       </div>
     `;
   }).join('');
+  renderUnreadBadges();
   renderOnlineFriendsCard();
 }
-
-function addDemoFriend() {
-  openModal('＋ 搜尋玩家 ID 加好友', `
-    <input id="search-friend-id" class="field-input" placeholder="輸入要加為好友的玩家 ID" />
-    <button class="primary-btn" onclick="sendFriendRequestById()">寄出好友申請</button>
-  `);
-}
-
-function sendFriendRequestById() {
-  const tid = document.getElementById('search-friend-id').value.trim();
-  if (!tid || tid === state.user.id) { showToast('請輸入有效的其他玩家 ID'); return; }
-  if (state.friends.some(x => x.id === tid)) { showToast('你們已經是好友了'); return; }
-  const targetRec = state.players[tid];
-  if (!targetRec) { showToast('查無此已註冊玩家 ID'); return; }
-  targetRec.friendRequests = targetRec.friendRequests || [];
-  if (!targetRec.friendRequests.some(r => r.id === state.user.id)) {
-    targetRec.friendRequests.push({ id: state.user.id, nick: state.user.nick, avatar: state.user.avatar, ts: Date.now() });
-    targetRec.updatedAt = Date.now();
-    targetRec._dirty = true;
-  }
-  saveState(true); closeModal(); showToast(`已向 ${targetRec.nick} (${tid}) 寄出好友申請`);
-}
-
-function acceptFriendRequest(rIdx) {
-  const rq = state.friendRequests[rIdx];
-  if (!rq) return;
-  state.friendRequests.splice(rIdx, 1);
-  if (!state.friends.some(f => f.id === rq.id)) {
-    state.friends.push({ id: rq.id, nick: rq.nick, avatar: rq.avatar || '🐧', messages: [] });
-  }
-  if (state.players[rq.id]) {
-    const peer = state.players[rq.id];
-    peer.friends = peer.friends || [];
-    if (!peer.friends.some(f => f.id === state.user.id)) {
-      peer.friends.push({ id: state.user.id, nick: state.user.nick, avatar: state.user.avatar || '🐧', messages: [] });
-    }
-    peer.updatedAt = Date.now();
-    peer._dirty = true;
-  }
-  renderFriends(); saveState(true); showToast(`已與 ${rq.nick} 成為好友`);
-}
-
-function rejectFriendRequest(rIdx) { state.friendRequests.splice(rIdx, 1); renderFriends(); saveState(true); showToast('已拒絕好友申請'); }
 
 function syncFriendMessageToPeer(friendId, msgObj) {
   const peer = state.players[friendId];
@@ -4062,413 +4492,236 @@ function syncFriendMessageToPeer(friendId, msgObj) {
   }
   pf.messages = pf.messages || [];
   if (!pf.messages.some(m => m.id === msgObj.id)) pf.messages.push(cloneSnapshot(msgObj));
+  peer.unreadFriendsCount = Number(peer.unreadFriendsCount || 0) + 1;
   peer.updatedAt = Date.now();
   peer._dirty = true;
 }
 
-function openPmModal(idx) {
-  state.activePmFriendIdx = idx;
+function openFullscreenPm(idx) {
   const f = state.friends[idx];
   if (!f) return;
-  markFriendConversationRead(f, state.user.id);
+  state.activePmFriendIdx = idx;
+  if (!Array.isArray(f.messages)) f.messages = [];
+  const marked = markFriendConversationRead(f, state.user.id);
   const peer = state.players[f.id] || f;
-  document.getElementById('full-pm-title').textContent = `💬 與 ${peer.nick || f.nick} 的私人聊天室`;
+  document.getElementById('full-pm-title').textContent = `${peer.nick || f.nick} (${f.id})`;
   applyTheme();
   renderFullscreenPmBody(f);
-  renderFriends();
-  saveState(true);
   document.getElementById('fullscreen-pm-overlay').classList.add('show');
+  renderUnreadBadges();
+  renderFriends();
+  if (marked) saveState(true);
 }
 
 function closeFullscreenPm() {
-  document.getElementById('fullscreen-pm-overlay').classList.remove('show');
   state.activePmFriendIdx = null;
+  document.getElementById('fullscreen-pm-overlay').classList.remove('show');
+  renderFriends();
 }
 
 function renderFullscreenPmBody(f) {
-  const box = document.getElementById('full-pm-body');
-  if (!box) return;
+  const body = document.getElementById('full-pm-body');
+  if (!body) return;
   const peer = state.players[f.id] || f;
-  const myAv = state.user.avatarImg ? `<img src="${state.user.avatarImg}" alt="me" />` : state.user.avatar;
-  const peerAv = peer.avatarImg ? `<img src="${peer.avatarImg}" alt="peer" />` : (peer.avatar || '🐧');
-  const msgs = Array.isArray(f.messages) ? f.messages : [];
-  if (!msgs.length) { box.innerHTML = `<div style="font-size:12px;color:var(--text-muted);text-align:center;margin-top:24px;">開始與 ${peer.nick || f.nick} 聊天吧！</div>`; return; }
+  const myFrm = getFrameObj(state.user.equippedFrame);
+  const peerFrm = getFrameObj(peer.equippedFrame);
+  const myBubble = getBubbleObj(state.user.equippedBubble);
+  const peerBubble = getBubbleObj(peer.equippedBubble);
 
-  box.innerHTML = msgs.map(m => {
-    const isMe = m.senderId === state.user.id;
-    const stickerHtml = m.stickerImg ? `<img src="${m.stickerImg}" class="chat-sticker-img" alt="${m.stickerName || '貼圖'}" />` : '';
-    const readStatusText = isMe
-      ? (Array.isArray(m.readBy) && m.readBy.includes(f.id) ? '已讀' : '未讀')
-      : '';
+  body.innerHTML = (f.messages || []).map(m => {
+    const isMe = m.senderId === state.user.id || (!m.senderId && m.sender === state.user.nick);
+    const avHtml = isMe
+      ? (state.user.avatarImg ? `<img src="${state.user.avatarImg}" alt="me" />` : state.user.avatar)
+      : (peer.avatarImg ? `<img src="${peer.avatarImg}" alt="peer" />` : (peer.avatar || f.avatar || '🐧'));
+    const frm = isMe ? myFrm : peerFrm;
+    const bbl = isMe ? myBubble : peerBubble;
+    const avStyle = frm ? `style="border-color:${frm.ringColor};box-shadow:0 0 8px ${frm.ringColor}77;"` : '';
+    const bubbleStyle = bbl ? `style="background:${bbl.bg};border:1.5px solid ${bbl.border};color:${bbl.text};"` : '';
+
+    const contentHtml = m.stickerImg
+      ? `<img class="chat-sticker-img" src="${m.stickerImg}" alt="${m.stickerName || '貼圖'}" />`
+      : `<div>${m.text}</div>`;
     return `
       <div class="pm-bubble-row ${isMe ? 'me' : ''}">
-        <div class="pm-av">${isMe ? myAv : peerAv}</div>
+        <div class="pm-av" ${avStyle}>${avHtml}</div>
         <div class="pm-content-wrap">
-          <div class="pm-meta">${isMe ? state.user.nick : (peer.nick || f.nick)} · ${formatDateTimeFull(m.ts)}${readStatusText ? ` · <span style="color:var(--gold-hi);">${readStatusText}</span>` : ''}</div>
-          <div class="pm-bubble">${m.text || ''}${stickerHtml}</div>
+          <div class="pm-meta">${m.sender} · ${formatDateTimeFull(m.ts)}</div>
+          <div class="pm-bubble" ${bubbleStyle}>${contentHtml}</div>
         </div>
       </div>
     `;
   }).join('');
-  box.scrollTop = box.scrollHeight;
+  body.scrollTop = body.scrollHeight;
 }
 
 function sendFullscreenPm() {
   if (state.activePmFriendIdx === null) return;
   const f = state.friends[state.activePmFriendIdx];
+  if (!f) return;
   const inp = document.getElementById('full-pm-inp');
   const txt = inp.value.trim();
-  if (!f || !txt) return;
+  if (!txt) return;
+  if (!Array.isArray(f.messages)) f.messages = [];
   const msgObj = {
-    id: 'pm_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
-    senderId: state.user.id, sender: state.user.nick, text: txt,
+    id: 'm_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+    sender: state.user.nick, senderId: state.user.id, text: txt,
     readBy: [state.user.id], ts: Date.now()
   };
-  f.messages = f.messages || []; f.messages.push(msgObj);
+  f.messages.push(msgObj);
   syncFriendMessageToPeer(f.id, msgObj);
   inp.value = '';
-  renderFullscreenPmBody(f); saveState();
+  renderFullscreenPmBody(f);
+  saveState(true);
 }
 
-function openInviteRelationModal(friendIdx) {
-  const f = state.friends[friendIdx];
-  if (!f) return;
-  const ringItems = state.backpack.filter(it => (it.count || 0) > 0 && (it.name.includes('戒') || it.name.includes('契') || it.name.includes('誓')));
-  const ringOptions = ringItems.length
-    ? ringItems.map(r => `<option value="${r.name}">${r.icon} ${r.name} (×${r.count})</option>`).join('')
-    : `<option value="">（背包尚無戒指，可直接送出關係邀請）</option>`;
-
-  openModal(`💞 邀請 ${f.nick} 確定親密關係`, `
-    <div style="font-size:11px;color:var(--text-muted);margin-bottom:4px;">選擇關係類型</div>
-    <select id="rel-type-select" class="field-select">${RELATIONSHIP_TYPES.map(rt => `<option value="${rt.key}">${rt.defaultIcon} ${rt.label}</option>`).join('')}</select>
-    <div style="font-size:11px;color:var(--text-muted);margin-bottom:4px;">選擇背包信物戒指（選填）</div>
-    <select id="rel-ring-select" class="field-select">${ringOptions}</select>
-    <button class="primary-btn" onclick="sendRelationshipInvite(${friendIdx})">發送關係邀請至公頻</button>
-  `);
-}
-
-function sendRelationshipInvite(friendIdx) {
-  const f = state.friends[friendIdx];
-  if (!f) return;
-  const relType = document.getElementById('rel-type-select').value;
-  const ringName = document.getElementById('rel-ring-select').value;
-  const rt = RELATIONSHIP_TYPES.find(x => x.key === relType) || RELATIONSHIP_TYPES[0];
-  if (ringName) {
-    const bItem = state.backpack.find(x => x.name === ringName);
-    if (bItem && bItem.count > 0) { bItem.count -= 1; if (bItem.count <= 0) state.backpack = state.backpack.filter(x => x.count > 0); }
-  }
-  addChat('關係邀請', state.user.nick, `向 ${f.nick} 發出「${rt.label}」關係邀請${ringName ? '（信物：' + ringName + '）' : ''}！`, {
-    relInvite: { fromId: state.user.id, fromNick: state.user.nick, toId: f.id, toNick: f.nick, relType: rt.key, relLabel: rt.label, icon: rt.defaultIcon, ringName, accepted: false }
-  });
-  renderProfile(); saveState(true); closeModal(); switchTab('rooms'); showToast(`已向 ${f.nick} 發出「${rt.label}」邀請`);
-}
-
-function acceptRelationshipInvite(msgId) {
-  const msg = state.chats.find(c => c.id === msgId);
-  if (!msg || !msg.relInvite || msg.relInvite.accepted) return;
-  const inv = msg.relInvite;
-  if (state.user.id !== inv.toId && state.user.id !== inv.fromId) { showToast('僅限邀請雙方確認此關係'); return; }
-  inv.accepted = true;
-  const entry = { relType: inv.relType, targetId: inv.fromId === state.user.id ? inv.toId : inv.fromId, targetNick: inv.fromId === state.user.id ? inv.toNick : inv.fromNick, icon: inv.icon };
-  state.user.relationships = state.user.relationships || [];
-  if (!state.user.relationships.some(r => r.targetId === entry.targetId && r.relType === entry.relType)) state.user.relationships.push(entry);
-  renderChats(); saveState(true); showToast(`已確定「${inv.relLabel}」關係並同步至個人主頁`);
-}
-
-/* ==================== 企鵝的麻吉：15秒倒數、最多50筆紀錄往前遞補、全服即時同步排行榜 ==================== */
-function renderWheel() {
-  const grid = document.getElementById('wheel-grid');
-  if (!grid) return;
-  grid.innerHTML = ANIMALS.map(a => {
-    const betAmt = state.currentBets[a.id] || 0;
+function openSwitchAccountModal() {
+  const ids = Array.from(new Set([...(state.loggedInIds || []), ...Object.keys(state.players || {})]));
+  const rows = ids.map(id => {
+    const p = state.players[id] || {};
+    const cur = id === state.user.id;
     return `
-      <div class="animal-cell ${betAmt > 0 ? 'selected' : ''}" id="animal-cell-${a.id}" onclick="placeBet(${a.id})">
-        <span class="animal-mult">${a.mult}x</span>
-        <div class="animal-emoji">${a.emoji}</div>
-        <div class="animal-name">${a.name}</div>
-        <div class="animal-bet">${betAmt > 0 ? '💎' + formatNum(betAmt) : ''}</div>
+      <div class="list-item" style="margin-bottom:6px;">
+        <div>
+          <div style="font-size:12px;font-weight:800;">${p.nick || getDefaultNickForId(id)} ${cur ? '（目前使用）' : ''}</div>
+          <div style="font-size:10px;color:var(--text-muted);">ID: ${id}</div>
+        </div>
+        ${cur ? '<span class="mini-chip gold">使用中</span>' : `<button class="mini-chip gold" onclick="switchToAccountId('${id}')">切換</button>`}
       </div>
     `;
   }).join('');
-  document.getElementById('round-label').textContent = `今日第 ${state.roundIndex} 輪`;
-  document.getElementById('game-timer-pill').textContent = `本輪剩餘 ${state.countdown}s`;
-  renderHistory();
+  openModal('🔄 切換帳號', (rows || '<div style="font-size:12px;color:var(--text-muted);margin-bottom:8px;">尚無其他帳號</div>') + `<button class="primary-btn" onclick="closeModal();logoutToGate()">＋ 登入 / 註冊其他帳號</button>`);
 }
 
-function selectChip(val, el) {
-  state.selectedChip = val;
-  document.querySelectorAll('.chip-btn[data-chip]').forEach(b => b.classList.remove('active'));
-  if (el) el.classList.add('active');
-}
-
-function placeBet(animalId) {
-  if (state.isSpinning) { showToast('本輪開獎中，請等待下一輪'); return; }
-  const amt = state.selectedChip || 50;
-  if (state.user.diamonds < amt) { showToast('鑽石不足'); return; }
-  state.user.diamonds -= amt;
-  recordDiamondSpend(amt);
-  state.currentBets[animalId] = (state.currentBets[animalId] || 0) + amt;
-  renderProfile(); renderWheel(); saveState(true);
-}
-
-function repeatLastBet() {
-  if (state.isSpinning) { showToast('開獎中無法重複投注'); return; }
-  const keys = Object.keys(state.lastBets || {});
-  if (!keys.length) { showToast('尚無上一輪投注紀錄'); return; }
-  let totalNeeded = 0;
-  keys.forEach(k => { totalNeeded += Number(state.lastBets[k] || 0); });
-  if (state.user.diamonds < totalNeeded) { showToast(`鑽石不足，重複投注需 💎${formatNum(totalNeeded)}`); return; }
-  state.user.diamonds -= totalCostOrVal(totalNeeded);
-  recordDiamondSpend(totalNeeded);
-  keys.forEach(k => { state.currentBets[k] = (state.currentBets[k] || 0) + Number(state.lastBets[k] || 0); });
-  renderProfile(); renderWheel(); saveState(true);
-  showToast(`已重複投注上一輪（共 💎${formatNum(totalNeeded)}）`);
-}
-function totalCostOrVal(v) { return Number(v || 0); }
-
-function pickWeightedAnimal() {
-  const totalW = ANIMALS.reduce((s, a) => s + a.weight, 0);
-  let r = Math.random() * totalW;
-  for (const a of ANIMALS) { r -= a.weight; if (r <= 0) return a; }
-  return ANIMALS[0];
-}
-
-function prependHistoryRecord(entry) {
-  if (!Array.isArray(state.history)) state.history = [];
-  state.history.unshift(entry);
-  if (state.history.length > MAX_HISTORY_RECORDS) {
-    state.history = state.history.slice(0, MAX_HISTORY_RECORDS);
+function switchToAccountId(id) {
+  const rec = state.players[id];
+  if (!rec) { showToast('找不到此帳號紀錄'); return; }
+  if (isAdminAccount(id)) {
+    const pwd = prompt(`管理員帳號 (${id}) 請輸入密碼：`);
+    if (!verifyAdminPassword(id, pwd || '')) { showToast('管理員密碼錯誤'); return; }
   }
+  syncAllPlayerData();
+  hydrateSessionForAccount(id, rec, rec.password || '', false);
+  state.isAuthenticated = true;
+  if (!state.loggedInIds.includes(id)) state.loggedInIds.push(id);
+  syncAllPlayerData(); syncUserToLeaderboard();
+  renderAll(); saveState(true); closeModal();
+  showToast(`已切換至帳號：${state.user.nick} (${id})`);
 }
 
-function spinWheelRound() {
-  if (state.isSpinning) return;
-  state.isSpinning = true;
-  const totalBetThisRound = Object.values(state.currentBets || {}).reduce((s, v) => s + Number(v || 0), 0);
-  if (totalBetThisRound > 0) state.lastBets = cloneSnapshot(state.currentBets);
-
-  const probs = state.specialGroupProbs || { fish: 12, boss: 6 };
-  const roll = Math.random() * 100;
-  let specialMode = '';
-  if (roll < Number(probs.boss || 6)) specialMode = 'boss';
-  else if (roll < Number(probs.boss || 6) + Number(probs.fish || 12)) specialMode = 'fish';
-
-  let winningIds = [];
-  let histIcon = '🐠';
-  let histLabel = '🐠';
-  let primaryWinner = ANIMALS[0];
-
-  if (specialMode === 'fish') {
-    const pool = [0, 1, 2, 3, 4];
-    const count = 2 + Math.floor(Math.random() * 2);
-    const shuffled = pool.sort(() => Math.random() - 0.5).slice(0, count);
-    winningIds = shuffled;
-    primaryWinner = ANIMALS[shuffled[0]];
-    histIcon = '🐟';
-    histLabel = '🐟 魚群(' + shuffled.map(id => ANIMALS[id].name).join('+') + ')';
-  } else if (specialMode === 'boss') {
-    const bossPool = [4, 5, 6, 7];
-    const pickedBossId = bossPool[Math.floor(Math.random() * bossPool.length)];
-    winningIds = [pickedBossId];
-    primaryWinner = ANIMALS[pickedBossId];
-    histIcon = '👑';
-    histLabel = '👑 霸主(' + primaryWinner.name + ')';
-  } else {
-    primaryWinner = pickWeightedAnimal();
-    winningIds = [primaryWinner.id];
-    histIcon = primaryWinner.emoji;
-    histLabel = primaryWinner.emoji;
-  }
-
-  let step = 0;
-  const totalSteps = 18 + primaryWinner.id;
-  const iv = setInterval(() => {
-    document.querySelectorAll('.animal-cell').forEach(c => c.classList.remove('cursor'));
-    const curCell = document.getElementById('animal-cell-' + (step % ANIMALS.length));
-    if (curCell) curCell.classList.add('cursor');
-    step++;
-    if (step >= totalSteps) {
-      clearInterval(iv);
-      document.querySelectorAll('.animal-cell').forEach(c => c.classList.remove('cursor'));
-      winningIds.forEach(wid => {
-        const wCell = document.getElementById('animal-cell-' + wid);
-        if (wCell) wCell.classList.add('winner');
-      });
-
-      let payout = 0;
-      winningIds.forEach(wid => {
-        const wObj = ANIMALS[wid];
-        const myBet = state.currentBets[wid] || 0;
-        if (myBet > 0) payout += myBet * wObj.mult;
-      });
-
-      if (payout > 0) {
-        state.user.diamonds += payout;
-        state.user.majiWonDiamonds = Number(state.user.majiWonDiamonds || 0) + payout;
-        checkAndUnlockBadgeTasksForRec(state.user, true);
-        syncUserToLeaderboard();
-        showToast(`🎉 企鵝的麻吉開出 ${histLabel}！你贏得 +💎${formatNum(payout)}！`);
-        if (payout >= 50000) {
-          enqueueMarqueeBanner(`🎰 全服飄屏！恭喜【${state.user.nick}】在企鵝的麻吉開出 ${histLabel} 狂贏 💎${formatNum(payout)}！`, { ts: Date.now() });
-        }
-      } else {
-        showToast(`企鵝的麻吉本輪開出 ${histLabel}`);
-      }
-
-      prependHistoryRecord({ round: state.roundIndex, animalId: primaryWinner.id, icon: histIcon, label: histLabel });
-      state.currentBets = {};
-      state.roundIndex += 1;
-      state.countdown = ROUND_SECONDS;
-      state.isSpinning = false;
-      renderProfile(); renderWheel(); renderLeaderboard(); saveState(true);
-    }
-  }, 75);
+async function handleAvatarUpload(e) {
+  const file = e.target.files && e.target.files[0];
+  if (!file) return;
+  const imgData = await compressImageFile(file, 360, 0.75);
+  state.user.avatarImg = imgData;
+  syncMyMicsWithProfile(); renderProfile(); renderMics(); saveState(true);
+  if (document.getElementById('panel-homepage').classList.contains('active')) openPlayerHomepage(state.user.id);
+  showToast('頭像已更新並全平台同步');
 }
 
-setInterval(() => {
-  if (!state.isAuthenticated) return;
-  if (state.isSpinning) return;
-  state.countdown -= 1;
-  if (state.countdown <= 0) {
-    state.countdown = 0;
-    spinWheelRound();
-  } else {
-    const pill = document.getElementById('game-timer-pill');
-    if (pill) pill.textContent = `本輪剩餘 ${state.countdown}s`;
-  }
-}, 1000);
-
-function renderHistory() {
-  const strip = document.getElementById('history-icons');
-  if (!strip) return;
-  strip.innerHTML = state.history.slice(0, 12).map(h => `<span class="hist-badge">${getHistoryIconOnly(h)}</span>`).join('');
-}
-
-function openHistoryModal() {
-  const list = state.history.slice(0, MAX_HISTORY_RECORDS);
-  const html = list.length
-    ? list.map((h, i) => `<div class="list-item" style="margin-bottom:5px;"><span>#${i + 1} · 第 ${h.round} 輪</span><b style="font-size:15px;">${getHistoryIconOnly(h)}</b></div>`).join('')
-    : `<div style="font-size:12px;color:var(--text-muted);">尚無開獎紀錄</div>`;
-  openModal(`📜 企鵝的麻吉往輪紀錄（往前遞補 · 最多 ${MAX_HISTORY_RECORDS} 筆）`, html);
-}
-
-function renderLeaderboard() {
-  const box = document.getElementById('leaderboard-list');
-  if (!box) return;
-  syncUserToLeaderboard();
-  const list = (Array.isArray(state.leaderboard) ? state.leaderboard : []).slice(0, 10);
-  if (!list.length) {
-    box.innerHTML = `<div style="font-size:12px;color:var(--text-muted);text-align:center;padding:12px 6px;">目前全服尚無贏鑽紀錄，快去海洋轉盤挑戰吧！</div>`;
-    return;
-  }
-  box.innerHTML = list.map((row, idx) => {
-    const pRec = state.players[row.id] || {};
-    const avHtml = pRec.avatarImg ? `<img src="${pRec.avatarImg}" alt="av" />` : (pRec.avatar || '🐧');
-    const isMe = state.isAuthenticated && row.id === state.user.id;
-    return `
-      <div class="list-item" style="cursor:pointer;${isMe ? 'border-color:var(--gold-hi);' : ''}" onclick="openPlayerHomepage('${row.id}')">
-        <div style="display:flex;align-items:center;gap:8px;min-width:0;">
-          <b style="color:var(--gold-hi);min-width:22px;">#${idx + 1}</b>
-          <div class="pm-av">${avHtml}</div>
-          <div style="min-width:0;">
-            <div style="font-size:12px;font-weight:900;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${row.nick || getDefaultNickForId(row.id)} ${isMe ? '（你）' : ''}</div>
-            <div style="font-size:10px;color:var(--text-muted);">ID: ${row.id}</div>
-          </div>
-        </div>
-        <b style="color:#34d399;white-space:nowrap;">贏得 💎${formatNum(row.win)}</b>
+function renderCustomGamesInHall() {
+  const container = document.getElementById('hall-custom-games-container');
+  if (!container) return;
+  container.innerHTML = (state.customGames || []).map((cg, idx) => `
+    <div class="glass-card">
+      <div class="game-head">
+        <div class="game-title">${cg.icon || '🎮'} ${cg.name}</div>
+        <span class="round-pill">自訂小遊戲</span>
       </div>
-    `;
-  }).join('');
-}
-
-function renderHallCustomGames() {
-  const box = document.getElementById('hall-custom-games-container');
-  if (!box) return;
-  if (!Array.isArray(state.customGames) || !state.customGames.length) { box.innerHTML = ''; return; }
-  box.innerHTML = state.customGames.map((g, idx) => {
-    const bannerHtml = g.img ? `<img src="${g.img}" class="custom-game-banner" alt="${g.name}" />` : '';
-    return `
-      <div class="glass-card">
-        <div class="game-head">
-          <div class="game-title">${g.icon || '🎮'} ${g.name}</div>
-          <span class="round-pill">倍率 ${g.mult || 2}x</span>
-        </div>
-        ${bannerHtml}
-        <div style="font-size:11px;color:var(--text-muted);margin-bottom:8px;">${g.desc || '官方新增小遊戲'}</div>
-        <div style="display:flex;gap:6px;">
-          <input id="cg-bet-${idx}" type="number" min="10" value="100" class="field-input" style="margin-bottom:0;flex:1;" placeholder="投入鑽石" />
-          <button class="send-btn" onclick="playCustomGame(${idx})">立即遊玩</button>
-        </div>
+      ${cg.bannerImg ? `<img class="custom-game-banner" src="${cg.bannerImg}" alt="${cg.name}" />` : ''}
+      <div style="font-size:11px;color:var(--text-sub);margin-bottom:8px;">${cg.desc || '快來挑戰贏取鑽石獎勵！'}</div>
+      <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;">
+        <span style="font-size:11px;color:var(--gold-hi);font-weight:800;">消耗：💎 ${formatNum(cg.cost || 100)} · 最高贏 ${cg.mult || 3} 倍</span>
+        <button class="box-open-btn ten" style="max-width:110px;" onclick="playCustomGame(${idx})">立即遊玩</button>
       </div>
-    `;
-  }).join('');
+    </div>
+  `).join('');
 }
 
 function playCustomGame(idx) {
-  const g = state.customGames[idx];
-  if (!g) return;
-  const bet = Math.max(10, parseInt(document.getElementById('cg-bet-' + idx).value || '100', 10));
-  if (state.user.diamonds < bet) { showToast('鑽石不足'); return; }
-  state.user.diamonds -= bet;
-  recordDiamondSpend(bet);
-  const mult = Number(g.mult || 2);
-  const winRate = Math.min(0.85, Math.max(0.15, Number(g.winRate || 45) / 100));
-  if (Math.random() < winRate) {
-    const prize = bet * mult;
+  if (!state.isAuthenticated || !state.user.id) { showToast('請先登入帳號'); return; }
+  const cg = state.customGames[idx];
+  if (!cg) return;
+  const cost = Number(cg.cost || 100);
+  const mult = Number(cg.mult || 3);
+  if (state.user.diamonds < cost) { showToast('鑽石不足'); return; }
+  state.user.diamonds -= cost;
+  recordDiamondSpend(cost);
+  const won = Math.random() < 0.45;
+  const prize = won ? cost * mult : 0;
+  if (won) {
     state.user.diamonds += prize;
     state.user.majiWonDiamonds = Number(state.user.majiWonDiamonds || 0) + prize;
     checkAndUnlockBadgeTasksForRec(state.user, true);
     syncUserToLeaderboard();
-    showToast(`🎉 在「${g.name}」獲勝，贏得 +💎${formatNum(prize)}！`);
+    showToast(`🎉 挑戰「${cg.name}」成功！贏得 💎${formatNum(prize)}！`);
   } else {
-    showToast(`本次在「${g.name}」未中獎，再接再厲！`);
+    showToast(`本次挑戰「${cg.name}」未中獎，再接再厲！`);
   }
-  renderProfile(); renderLeaderboard(); saveState(true);
+  renderProfile(); saveState(true);
 }
 
 function renderAdminPanel() {
-  if (!isAdminAccount(state.user.id)) return;
+  const container = document.getElementById('admin-panel-container');
+  if (!container) return;
+  if (!state.isAuthenticated || !isAdminAccount(state.user.id)) {
+    container.innerHTML = `<div style="font-size:12px;color:var(--text-muted);">僅限官方管理員帳號 (100001 / 100002 / 100003) 使用。</div>`;
+    return;
+  }
   const canSeePwd = isSuperAdmin(state.user.id);
-  const allUsers = Object.values(state.players || {}).filter(p => p && p.id);
-  const userListHtml = allUsers.length
-    ? allUsers.map(p => `
-        <div class="list-item" style="margin-bottom:6px;">
-          <div style="cursor:pointer;" onclick="openPlayerHomepage('${p.id}')">
-            <div style="font-size:12px;font-weight:800;">${p.nick || getDefaultNickForId(p.id)} <span style="color:var(--gold-hi);">(${p.id})</span></div>
-            <div style="font-size:10px;color:var(--text-muted);">💎 ${formatNum(p.diamonds)} · 稱號：${(p.titles && p.titles.length ? p.titles.map(t => t.text).join('、') : (p.customTitle || '無'))}${canSeePwd ? ` · 密碼：${p.password || ''}` : ''}</div>
+  const logsCount = (state.adminLogs || []).length;
+  const giftOpts = state.gifts.map((g, i) => `<option value="${i}">${g.icon} ${g.name} (💎${formatNum(g.price)})</option>`).join('');
+  const nobOpts = state.nobilityTiers.map((t, i) => `<option value="${i}">${t.name} (💎${formatNum(t.price)})</option>`).join('');
+  const boxOpts = state.blindboxes.map((b, i) => `<option value="${i}">${b.icon} ${b.name} (💎${formatNum(b.price)})</option>`).join('');
+  const shopOpts = state.shopItems.map((it, i) => `<option value="${i}">${it.icon} ${it.name} (💎${formatNum(it.price)})</option>`).join('');
+  const colorSwatches = TITLE_COLOR_LIBRARY.map(c => `<div class="color-swatch-btn" style="background:${c.bg};color:${c.fg};" onclick="applyTitleColorPreset('${c.bg}','${c.fg}')">${c.label}</div>`).join('');
+
+  const registeredPlayers = Object.values(state.players || {}).filter(p => p && p.id);
+  const playersHtml = registeredPlayers.length
+    ? registeredPlayers.map((p, idx) => `
+        <div class="list-item" style="margin-bottom:5px;flex-direction:column;align-items:stretch;gap:4px;">
+          <div style="display:flex;align-items:center;justify-content:space-between;cursor:pointer;" onclick="openPlayerHomepage('${p.id}')">
+            <div>
+              <div style="font-size:12px;font-weight:900;">${idx + 1}. ${p.nick || getDefaultNickForId(p.id)} <span style="color:var(--gold-hi);">(${p.id})</span></div>
+              <div style="font-size:10px;color:var(--text-sub);">💎 ${formatNum(p.diamonds)} · 稱號：${p.customTitle || '無'}${canSeePwd ? ` · 密碼：${p.password || ''}` : ''}</div>
+            </div>
+            <span class="mini-chip">看主頁</span>
           </div>
-          <button class="mini-chip gold" onclick="quickFillAdminTarget('${p.id}')">選取</button>
+          <div style="display:flex;gap:5px;">
+            <button class="mini-chip gold" onclick="quickSelectAdminTarget('${p.id}')">填入充鑽ID</button>
+            <button class="mini-chip" onclick="quickRechargePlayer('${p.id}', 100000)">充+10萬鑽</button>
+          </div>
         </div>
       `).join('')
-    : `<div style="font-size:11px;color:var(--text-muted);">尚無玩家資料</div>`;
+    : `<div style="font-size:11px;color:var(--text-muted);">目前尚無已註冊玩家</div>`;
 
-  const colorSwatches = TITLE_COLOR_LIBRARY.map(c => `
-    <div class="color-swatch-btn" style="background:${c.bg};color:${c.fg};" onclick="applyTitleColorPreset('${c.bg}','${c.fg}')">${c.label}</div>
-  `).join('');
+  const customGamesHtml = (state.customGames || []).map((cg, idx) => `
+    <div class="list-item" style="margin-bottom:5px;">
+      <div>
+        <div style="font-size:12px;font-weight:800;">${cg.icon || '🎮'} ${cg.name}</div>
+        <div style="font-size:10px;color:var(--text-muted);">消耗 💎${formatNum(cg.cost || 100)} · ${cg.mult || 3}倍</div>
+      </div>
+      <button class="mini-chip" onclick="deleteCustomGame(${idx})">刪除</button>
+    </div>
+  `).join('') || `<div style="font-size:11px;color:var(--text-muted);margin-bottom:6px;">尚未新增自訂小遊戲</div>`;
 
-  document.getElementById('admin-panel-container').innerHTML = `
+  container.innerHTML = `
     <div class="section-title">
-      <span>⚙️ 官方管理員後台 (${state.user.nick} · ${state.user.id})</span>
-      <button class="mini-chip gold" onclick="openAdminLogsMemoModal()">📝 操作日誌備忘錄 (${(state.adminLogs || []).length})</button>
+      <span>⚙️ 官方管理員後台 (${state.user.id})</span>
+      <button class="mini-chip gold" onclick="openAdminLogsMemoModal()">📝 日誌備忘錄 (${logsCount})</button>
     </div>
 
-    <div class="list-item" style="margin-bottom:10px;flex-direction:column;align-items:stretch;">
-      <div style="font-size:12px;font-weight:900;color:var(--gold-hi);margin-bottom:6px;">👥 玩家名單與資料${canSeePwd ? '（100001 專屬顯示密碼）' : ''}</div>
-      <div style="max-height:150px;overflow-y:auto;">${userListHtml}</div>
+    <div class="list-item" style="margin-bottom:8px;flex-direction:column;align-items:stretch;">
+      <div style="font-size:12px;font-weight:800;color:var(--gold-hi);margin-bottom:4px;">👥 玩家名單與直接充鑽（僅通知該玩家個人官方通知中心）</div>
+      <div style="max-height:175px;overflow-y:auto;margin-bottom:6px;">${playersHtml}</div>
+      <input id="adm-recharge-uid" class="field-input" value="${state.user.id}" placeholder="輸入要充鑽的玩家 ID" />
+      <input id="adm-recharge-amt" type="number" class="field-input" value="100000" placeholder="輸入充鑽數量（可正可負）" />
+      <button class="primary-btn" onclick="adminRechargePlayerDiamonds()">確認充鑽 / 調整鑽石</button>
     </div>
 
-    <div class="list-item" style="margin-bottom:10px;flex-direction:column;align-items:stretch;">
-      <div style="font-size:12px;font-weight:900;color:var(--gold-hi);margin-bottom:6px;">💎 鑽石管理 / 官方充鑽（同步系統通知＋官方通知中心＋跑馬燈）</div>
-      <input id="adm-target-id" class="field-input" value="${state.user.id}" placeholder="目標玩家 ID" />
-      <input id="adm-diamond-delta" type="number" class="field-input" placeholder="增減鑽石數量（例如 500000 或 -10000）" />
-      <button class="primary-btn" onclick="adminAdjustDiamonds()">執行鑽石調整</button>
-    </div>
-
-    <div class="list-item" style="margin-bottom:10px;flex-direction:column;align-items:stretch;">
-      <div style="font-size:12px;font-weight:900;color:var(--gold-hi);margin-bottom:6px;">🏅 頒發稱號（含顏色自訂庫）</div>
+    <div class="list-item" style="margin-bottom:8px;flex-direction:column;align-items:stretch;">
+      <div style="font-size:12px;font-weight:800;color:var(--gold-hi);margin-bottom:4px;">🏅 頒發稱號（含顏色庫自選）</div>
       <input id="adm-title-uid" class="field-input" value="${state.user.id}" placeholder="目標玩家 ID" />
-      <input id="adm-title-text" class="field-input" placeholder="輸入稱號名稱" />
-      <div style="font-size:10px;color:var(--text-muted);margin-bottom:4px;">顏色自訂庫</div>
+      <input id="adm-title-text" class="field-input" placeholder="輸入稱號文字" />
       <div class="color-swatch-grid">${colorSwatches}</div>
       <div style="display:flex;gap:8px;align-items:center;margin-bottom:8px;">
         <label style="font-size:11px;">底色 <input id="adm-title-bg" type="color" value="#fbbf24" /></label>
@@ -4477,71 +4730,125 @@ function renderAdminPanel() {
       <button class="primary-btn" onclick="adminGrantTitle()">頒發稱號</button>
     </div>
 
-    <div class="list-item" style="margin-bottom:10px;flex-direction:column;align-items:stretch;">
-      <div style="font-size:12px;font-weight:900;color:var(--gold-hi);margin-bottom:6px;">🎮 新增自訂小遊戲至大廳</div>
-      <input id="adm-cg-name" class="field-input" placeholder="遊戲名稱（例如：深海釣魚大亨）" />
-      <input id="adm-cg-icon" class="field-input" value="🎣" placeholder="圖示 Emoji" />
-      <input id="adm-cg-mult" type="number" class="field-input" value="3" placeholder="中獎倍率" />
-      <input id="adm-cg-rate" type="number" class="field-input" value="45" placeholder="勝率 %" />
-      <input id="adm-cg-desc" class="field-input" placeholder="遊戲說明" />
-      <label class="mini-chip" style="margin-bottom:8px;cursor:pointer;justify-content:center;">🖼️ 上傳遊戲橫幅圖（選填）<input id="adm-cg-img-file" type="file" accept="image/*" style="display:none;" onchange="handleAdminCustomGameImg(event)" /></label>
-      <div id="adm-cg-img-preview" style="font-size:10px;color:var(--text-muted);margin-bottom:6px;"></div>
-      <button class="primary-btn" onclick="adminAddCustomGame()">新增小遊戲至大廳</button>
+    <div class="list-item" style="margin-bottom:8px;flex-direction:column;align-items:stretch;">
+      <div style="font-size:12px;font-weight:800;color:var(--gold-hi);margin-bottom:4px;">🎲 企鵝的麻吉 · 魚群 / 霸主開獎機率調整（全服同步）</div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;">
+        <div>
+          <div style="font-size:10px;color:var(--text-muted);">🐟 魚群機率 (%)</div>
+          <input id="adm-prob-fish" type="number" min="0" max="80" class="field-input" value="${state.specialGroupProbs.fish}" />
+        </div>
+        <div>
+          <div style="font-size:10px;color:var(--text-muted);">👑 霸主機率 (%)</div>
+          <input id="adm-prob-boss" type="number" min="0" max="80" class="field-input" value="${state.specialGroupProbs.boss}" />
+        </div>
+      </div>
+      <button class="primary-btn" onclick="adminSaveSpecialProbs()">儲存魚群 / 霸主機率</button>
     </div>
 
-    <div class="list-item" style="margin-bottom:10px;flex-direction:column;align-items:stretch;">
-      <div style="font-size:12px;font-weight:900;color:var(--gold-hi);margin-bottom:6px;">🎲 盲盒、商城、禮物與爵位圖示管理</div>
-      <div style="font-size:11px;color:var(--text-muted);margin-bottom:4px;">選擇盲盒並替換圖示</div>
-      <select id="adm-box-sel" class="field-select">${state.blindboxes.map((b, i) => `<option value="${i}">${b.icon} ${b.name}</option>`).join('')}</select>
-      <label class="mini-chip" style="margin-bottom:8px;cursor:pointer;justify-content:center;">🖼️ 上傳盲盒圖片<input type="file" accept="image/*" style="display:none;" onchange="handleAdminBoxImg(event)" /></label>
+    <div class="list-item" style="margin-bottom:8px;flex-direction:column;align-items:stretch;">
+      <div style="font-size:12px;font-weight:800;color:var(--gold-hi);margin-bottom:4px;">🎮 新增 / 管理大廳自訂小遊戲</div>
+      ${customGamesHtml}
+      <input id="adm-cg-name" class="field-input" placeholder="小遊戲名稱（例如：深海抓龍蝦）" />
+      <input id="adm-cg-desc" class="field-input" placeholder="玩法簡介" />
+      <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;">
+        <input id="adm-cg-icon" class="field-input" value="🦞" placeholder="圖示" />
+        <input id="adm-cg-cost" type="number" class="field-input" value="200" placeholder="消耗鑽石" />
+        <input id="adm-cg-mult" type="number" class="field-input" value="3" placeholder="中獎倍數" />
+      </div>
+      <label class="mini-chip" style="margin-bottom:8px;cursor:pointer;justify-content:center;padding:6px;">
+        🖼️ 上傳小遊戲橫幅圖（選填）
+        <input id="adm-cg-banner-file" type="file" accept="image/*" style="display:none;" />
+      </label>
+      <button class="primary-btn" onclick="adminAddCustomGame()">＋ 新增到大廳</button>
+    </div>
 
-      <div style="font-size:11px;color:var(--text-muted);margin-bottom:4px;">新增商城道具</div>
-      <input id="adm-shop-name" class="field-input" placeholder="道具名稱" />
-      <select id="adm-shop-cat" class="field-select"><option value="ring">戒指</option><option value="bubble">聊天氣泡</option><option value="frame">頭像框</option></select>
-      <input id="adm-shop-price" type="number" class="field-input" value="1500" placeholder="價格（鑽石）" />
-      <button class="primary-btn" style="margin-bottom:8px;" onclick="adminAddShopItem()">新增商城道具</button>
+    <div class="list-item" style="margin-bottom:8px;flex-direction:column;align-items:stretch;">
+      <div style="font-size:12px;font-weight:800;color:var(--gold-hi);margin-bottom:4px;">🎁 禮物管理（改名 / 改價 / 換圖）</div>
+      <select id="adm-gift-sel" class="field-select">${giftOpts}</select>
+      <input id="adm-gift-name" class="field-input" placeholder="新禮物名稱（留空不改）" />
+      <input id="adm-gift-price" type="number" class="field-input" placeholder="新鑽石價格（留空不改）" />
+      <label class="mini-chip" style="margin-bottom:8px;cursor:pointer;justify-content:center;padding:6px;">
+        🖼️ 上傳禮物自訂圖片
+        <input id="adm-gift-file" type="file" accept="image/*" style="display:none;" />
+      </label>
+      <button class="primary-btn" onclick="adminSaveGift()">儲存禮物設定</button>
+    </div>
 
-      <div style="font-size:11px;color:var(--text-muted);margin-bottom:4px;">替換禮物圖示</div>
-      <select id="adm-gift-sel" class="field-select">${state.gifts.map((g, i) => `<option value="${i}">${g.icon} ${g.name}</option>`).join('')}</select>
-      <label class="mini-chip" style="margin-bottom:8px;cursor:pointer;justify-content:center;">🖼️ 上傳禮物圖片<input type="file" accept="image/*" style="display:none;" onchange="handleAdminGiftImg(event)" /></label>
+    <div class="list-item" style="margin-bottom:8px;flex-direction:column;align-items:stretch;">
+      <div style="font-size:12px;font-weight:800;color:var(--gold-hi);margin-bottom:4px;">👑 爵位管理（改名 / 改價 / 換盾牌圖）</div>
+      <select id="adm-nob-sel" class="field-select">${nobOpts}</select>
+      <input id="adm-nob-name" class="field-input" placeholder="新爵位名稱（留空不改）" />
+      <input id="adm-nob-price" type="number" class="field-input" placeholder="新鑽石價格（留空不改）" />
+      <label class="mini-chip" style="margin-bottom:8px;cursor:pointer;justify-content:center;padding:6px;">
+        🛡️ 上傳爵位盾牌自訂圖片
+        <input id="adm-nob-file" type="file" accept="image/*" style="display:none;" />
+      </label>
+      <button class="primary-btn" onclick="adminSaveNobility()">儲存爵位設定</button>
+    </div>
 
-      <div style="font-size:11px;color:var(--text-muted);margin-bottom:4px;">替換爵位盾牌圖片</div>
-      <select id="adm-nob-sel" class="field-select">${state.nobilityTiers.map((t, i) => `<option value="${i}">${t.name}</option>`).join('')}</select>
-      <label class="mini-chip" style="cursor:pointer;justify-content:center;">🖼️ 上傳爵位盾牌圖片<input type="file" accept="image/*" style="display:none;" onchange="handleAdminNobImg(event)" /></label>
+    <div class="list-item" style="margin-bottom:8px;flex-direction:column;align-items:stretch;">
+      <div style="font-size:12px;font-weight:800;color:var(--gold-hi);margin-bottom:4px;">🎲 盲盒管理（改名 / 改價 / 換圖）</div>
+      <select id="adm-box-sel" class="field-select">${boxOpts}</select>
+      <input id="adm-box-name" class="field-input" placeholder="新盲盒名稱（留空不改）" />
+      <input id="adm-box-price" type="number" class="field-input" placeholder="新鑽石價格（留空不改）" />
+      <button class="primary-btn" onclick="adminSaveBlindbox()">儲存盲盒設定</button>
+    </div>
+
+    <div class="list-item" style="margin-bottom:8px;flex-direction:column;align-items:stretch;">
+      <div style="font-size:12px;font-weight:800;color:var(--gold-hi);margin-bottom:4px;">🛍️ 商城商品管理（改名 / 改價 / 換圖）</div>
+      <select id="adm-shop-sel" class="field-select">${shopOpts}</select>
+      <input id="adm-shop-name" class="field-input" placeholder="新商品名稱（留空不改）" />
+      <input id="adm-shop-price" type="number" class="field-input" placeholder="新鑽石價格（留空不改）" />
+      <button class="primary-btn" onclick="adminSaveShopItem()">儲存商城商品設定</button>
     </div>
 
     <div class="list-item" style="flex-direction:column;align-items:stretch;">
-      <div style="font-size:12px;font-weight:900;color:var(--gold-hi);margin-bottom:6px;">📣 全平台廣播跑馬燈（最多 5 秒依序播放）</div>
-      <input id="adm-broadcast-inp" class="field-input" placeholder="輸入全服跑馬燈廣播內容" />
-      <button class="primary-btn" onclick="adminSendBroadcast()">發送全服跑馬燈廣播</button>
+      <div style="font-size:12px;font-weight:800;color:var(--gold-hi);margin-bottom:4px;">💞 關係圖標自訂庫</div>
+      <select id="adm-rel-sel" class="field-select">
+        <option value="lover">戀人圖標</option>
+        <option value="bestie">摯友圖標</option>
+        <option value="close">閨蜜圖標</option>
+        <option value="parent">親子圖標</option>
+        <option value="mentor">師徒圖標</option>
+      </select>
+      <label class="mini-chip" style="margin-bottom:8px;cursor:pointer;justify-content:center;padding:6px;">
+        🖼️ 上傳關係自訂圖標
+        <input id="adm-rel-file" type="file" accept="image/*" style="display:none;" />
+      </label>
+      <button class="primary-btn" onclick="adminSaveRelIcon()">儲存關係圖標</button>
     </div>
   `;
 }
 
-function quickFillAdminTarget(uid) {
-  const el1 = document.getElementById('adm-target-id');
-  const el2 = document.getElementById('adm-title-uid');
-  if (el1) el1.value = uid;
-  if (el2) el2.value = uid;
-  showToast(`已選取玩家 ID: ${uid}`);
+function quickSelectAdminTarget(uid) {
+  const inp = document.getElementById('adm-recharge-uid');
+  if (inp) inp.value = uid;
+  showToast(`已選定玩家 ID: ${uid}`);
 }
 
-function adminAdjustDiamonds() {
-  const uid = document.getElementById('adm-target-id').value.trim();
-  const delta = Number(document.getElementById('adm-diamond-delta').value || 0);
-  if (!uid || !delta) { showToast('請輸入玩家 ID 與非 0 鑽石數量'); return; }
-  if (uid !== state.user.id && !state.players[uid]) { showToast('找不到此玩家 ID'); return; }
-  applyOfficialDiamondRecharge(uid, delta, '後台鑽石管理');
+function quickRechargePlayer(uid, amt) {
+  if (!uid || (uid !== state.user.id && !state.players[uid])) { showToast('找不到此玩家 ID'); return; }
+  applyOfficialDiamondRecharge(uid, amt, '後台快速充鑽');
   renderProfile(); renderAdminPanel(); saveState(true);
-  showToast(delta > 0 ? `已為 ${uid} 官方充鑽 +💎${formatNum(delta)}（系統通知＋官方通知中心已同步）` : `已調整 ${uid} 鑽石`);
+  showToast(`已為 ${uid} 充鑽 +💎${formatNum(amt)}（僅通知該玩家個人官方通知中心）`);
+}
+
+function adminRechargePlayerDiamonds() {
+  const uid = (document.getElementById('adm-recharge-uid').value || state.user.id).trim();
+  const amt = Number(document.getElementById('adm-recharge-amt').value || 0);
+  if (!amt) { showToast('請輸入非 0 鑽石數量'); return; }
+  if (uid !== state.user.id && !state.players[uid]) { showToast('找不到此玩家 ID'); return; }
+  applyOfficialDiamondRecharge(uid, amt, '後台鑽石管理');
+  renderProfile(); renderAdminPanel(); saveState(true);
+  showToast(amt > 0 ? `已為 ${uid} 充鑽 +💎${formatNum(amt)}（僅通知該玩家個人官方通知中心）` : `已調整 ${uid} 鑽石`);
 }
 
 function adminGrantTitle() {
-  const uid = document.getElementById('adm-title-uid').value.trim();
+  const uid = (document.getElementById('adm-title-uid').value || state.user.id).trim();
   const titleText = document.getElementById('adm-title-text').value.trim();
   const bg = document.getElementById('adm-title-bg').value || '#fbbf24';
   const fg = document.getElementById('adm-title-fg').value || '#1f1600';
-  if (!uid || !titleText) { showToast('請輸入玩家 ID 與稱號名稱'); return; }
+  if (!titleText) { showToast('請輸入稱號文字'); return; }
   if (uid === state.user.id) {
     addTitleToPlayerRecord(state.user, titleText, bg, fg);
     recordAdminLog(`後台頒發稱號【${titleText}】給自己 (${uid})`);
@@ -4549,180 +4856,131 @@ function adminGrantTitle() {
     addTitleToPlayerRecord(state.players[uid], titleText, bg, fg);
     state.players[uid].updatedAt = Date.now();
     state.players[uid]._dirty = true;
-    recordAdminLog(`後台頒發稱號【${titleText}】給 ${state.players[uid].nick} (${uid})`);
+    recordAdminLog(`後台頒發稱號【${titleText}】給玩家 ${state.players[uid].nick} (${uid})`);
   } else { showToast('找不到此玩家 ID'); return; }
-  renderAdminPanel(); saveState(true); showToast(`已頒發稱號【${titleText}】給 ${uid}`);
+  renderAdminPanel(); saveState(true);
+  showToast(`已頒發稱號【${titleText}】給 ${uid}`);
 }
 
-let _pendingCustomGameImg = '';
-async function handleAdminCustomGameImg(e) {
-  const file = e.target.files && e.target.files[0];
-  if (!file) return;
-  _pendingCustomGameImg = await compressImageFile(file, 640, 0.75);
-  const p = document.getElementById('adm-cg-img-preview');
-  if (p) p.textContent = '✅ 已選擇遊戲橫幅圖片';
+function adminSaveSpecialProbs() {
+  const fish = Math.max(0, Math.min(80, Number(document.getElementById('adm-prob-fish').value || 12)));
+  const boss = Math.max(0, Math.min(80, Number(document.getElementById('adm-prob-boss').value || 6)));
+  state.specialGroupProbs = { fish, boss };
+  state.history = buildSyncedHistoryUpTo(state.roundIndex, state.specialGroupProbs);
+  recordAdminLog(`調整魚群機率 ${fish}%、霸主機率 ${boss}%`);
+  renderHistory(); saveState(true);
+  showToast(`已更新魚群 ${fish}% / 霸主 ${boss}% 並全服同步`);
 }
 
-function adminAddCustomGame() {
+async function adminAddCustomGame() {
   const name = document.getElementById('adm-cg-name').value.trim();
+  const desc = document.getElementById('adm-cg-desc').value.trim();
   const icon = document.getElementById('adm-cg-icon').value.trim() || '🎮';
-  const mult = Math.max(1, Number(document.getElementById('adm-cg-mult').value || 2));
-  const winRate = Math.min(90, Math.max(10, Number(document.getElementById('adm-cg-rate').value || 45)));
-  const desc = document.getElementById('adm-cg-desc').value.trim() || '官方新增小遊戲';
-  if (!name) { showToast('請輸入遊戲名稱'); return; }
-  state.customGames.push({ id: 'cg_' + Date.now(), name, icon, mult, winRate, desc, img: _pendingCustomGameImg });
-  _pendingCustomGameImg = '';
-  recordAdminLog(`新增自訂小遊戲【${name}】(${mult}x)`);
-  renderHallCustomGames(); renderAdminPanel(); saveState(true); showToast(`已新增小遊戲「${name}」至大廳`);
+  const cost = Math.max(1, Number(document.getElementById('adm-cg-cost').value || 200));
+  const mult = Math.max(1, Number(document.getElementById('adm-cg-mult').value || 3));
+  const file = document.getElementById('adm-cg-banner-file').files && document.getElementById('adm-cg-banner-file').files[0];
+  if (!name) { showToast('請輸入小遊戲名稱'); return; }
+  const bannerImg = file ? await compressImageFile(file, 640, 0.75) : '';
+  state.customGames.push({ id: 'cg_' + Date.now(), name, desc: desc || '快來挑戰贏取鑽石獎勵！', icon, cost, mult, bannerImg });
+  recordAdminLog(`新增自訂小遊戲「${name}」（消耗 ${cost}，${mult}倍）`);
+  renderCustomGamesInHall(); renderAdminPanel(); saveState(true);
+  showToast(`已新增小遊戲「${name}」至大廳`);
 }
 
-async function handleAdminBoxImg(e) {
-  const file = e.target.files && e.target.files[0];
-  const idx = Number(document.getElementById('adm-box-sel').value || 0);
-  if (!file || !state.blindboxes[idx]) return;
-  state.blindboxes[idx].img = await compressImageFile(file, 256, 0.75);
-  recordAdminLog(`替換盲盒【${state.blindboxes[idx].name}】圖示`);
-  renderBlindboxes(); saveState(true); showToast('已替換盲盒圖片');
+function deleteCustomGame(idx) {
+  const removed = state.customGames[idx];
+  state.customGames.splice(idx, 1);
+  if (removed) recordAdminLog(`刪除自訂小遊戲「${removed.name}」`);
+  renderCustomGamesInHall(); renderAdminPanel(); saveState(true);
+  showToast('已刪除自訂小遊戲');
 }
 
-function adminAddShopItem() {
-  const name = document.getElementById('adm-shop-name').value.trim();
-  const category = document.getElementById('adm-shop-cat').value || 'ring';
-  const price = Math.max(1, Number(document.getElementById('adm-shop-price').value || 1500));
-  if (!name) { showToast('請輸入商城道具名稱'); return; }
-  const iconMap = { ring: '💍', bubble: '💬', frame: '🖼️' };
-  state.shopItems.push({ id: 'sh_' + Date.now(), name, icon: iconMap[category] || '✨', img: '', price, category, relType: '' });
-  recordAdminLog(`新增商城道具【${name}】(${price}鑽)`);
-  renderShop(); saveState(true); showToast(`已新增商城道具「${name}」`);
-}
-
-async function handleAdminGiftImg(e) {
-  const file = e.target.files && e.target.files[0];
+async function adminSaveGift() {
   const idx = Number(document.getElementById('adm-gift-sel').value || 0);
-  if (!file || !state.gifts[idx]) return;
-  state.gifts[idx].img = await compressImageFile(file, 256, 0.75);
-  recordAdminLog(`替換禮物【${state.gifts[idx].name}】圖示`);
-  renderGifts(); saveState(true); showToast('已替換禮物圖片');
+  const g = state.gifts[idx];
+  if (!g) return;
+  const newName = document.getElementById('adm-gift-name').value.trim();
+  const newPrice = Number(document.getElementById('adm-gift-price').value || 0);
+  const file = document.getElementById('adm-gift-file').files && document.getElementById('adm-gift-file').files[0];
+  if (newName) g.name = newName;
+  if (newPrice > 0) g.price = newPrice;
+  if (file) g.img = await compressImageFile(file, 240, 0.78);
+  recordAdminLog(`更新禮物設定「${g.name}」(💎${g.price})`);
+  renderGifts(); renderAdminPanel(); saveState(true);
+  showToast('已更新禮物設定並同步');
 }
 
-async function handleAdminNobImg(e) {
-  const file = e.target.files && e.target.files[0];
+async function adminSaveNobility() {
   const idx = Number(document.getElementById('adm-nob-sel').value || 0);
-  if (!file || !state.nobilityTiers[idx]) return;
-  state.nobilityTiers[idx].img = await compressImageFile(file, 256, 0.75);
-  recordAdminLog(`替換爵位【${state.nobilityTiers[idx].name}】盾牌圖示`);
-  renderNobility(); saveState(true); showToast('已替換爵位盾牌圖片');
+  const t = state.nobilityTiers[idx];
+  if (!t) return;
+  const newName = document.getElementById('adm-nob-name').value.trim();
+  const newPrice = Number(document.getElementById('adm-nob-price').value || 0);
+  const file = document.getElementById('adm-nob-file').files && document.getElementById('adm-nob-file').files[0];
+  if (newName) t.name = newName;
+  if (newPrice > 0) t.price = newPrice;
+  if (file) t.img = await compressImageFile(file, 260, 0.78);
+  recordAdminLog(`更新爵位設定「${t.name}」(💎${t.price})`);
+  renderNobility(); renderProfile(); renderAdminPanel(); saveState(true);
+  showToast('已更新爵位設定並同步');
 }
 
-function adminSendBroadcast() {
-  const txt = document.getElementById('adm-broadcast-inp').value.trim();
-  if (!txt) { showToast('請輸入廣播內容'); return; }
-  document.getElementById('adm-broadcast-inp').value = '';
-  recordAdminLog(`發送全平台跑馬燈廣播：${txt}`);
-  triggerJackpotMarquee(`📢 全服跑馬燈：${txt}`);
+function adminSaveBlindbox() {
+  const idx = Number(document.getElementById('adm-box-sel').value || 0);
+  const b = state.blindboxes[idx];
+  if (!b) return;
+  const newName = document.getElementById('adm-box-name').value.trim();
+  const newPrice = Number(document.getElementById('adm-box-price').value || 0);
+  if (newName) b.name = newName;
+  if (newPrice > 0) b.price = newPrice;
+  recordAdminLog(`更新盲盒設定「${b.name}」(💎${b.price})`);
+  renderBlindboxes(); renderAdminPanel(); saveState(true);
+  showToast('已更新盲盒設定並同步');
+}
+
+function adminSaveShopItem() {
+  const idx = Number(document.getElementById('adm-shop-sel').value || 0);
+  const it = state.shopItems[idx];
+  if (!it) return;
+  const newName = document.getElementById('adm-shop-name').value.trim();
+  const newPrice = Number(document.getElementById('adm-shop-price').value || 0);
+  if (newName) it.name = newName;
+  if (newPrice > 0) it.price = newPrice;
+  recordAdminLog(`更新商城商品「${it.name}」(💎${it.price})`);
+  renderShop(); renderAdminPanel(); saveState(true);
+  showToast('已更新商城商品並同步');
+}
+
+async function adminSaveRelIcon() {
+  const key = document.getElementById('adm-rel-sel').value;
+  const file = document.getElementById('adm-rel-file').files && document.getElementById('adm-rel-file').files[0];
+  if (!file) { showToast('請先選擇圖片檔案'); return; }
+  state.relIcons[key] = await compressImageFile(file, 200, 0.78);
+  recordAdminLog(`更新關係圖標 (${key})`);
   saveState(true);
+  showToast('已更新關係圖標');
 }
 
-function openSwitchAccountModal() {
-  const ids = Array.isArray(state.loggedInIds) ? state.loggedInIds : [];
-  const itemsHtml = ids.length
-    ? ids.map(id => {
-        const p = state.players[id] || {};
-        return `
-          <div class="list-item" style="margin-bottom:6px;">
-            <div><div style="font-size:12px;font-weight:800;">${p.nick || getDefaultNickForId(id)} (${id})</div><div style="font-size:10px;color:var(--text-muted);">💎 ${formatNum(p.diamonds || 0)}</div></div>
-            <button class="mini-chip gold" onclick="switchToAccount('${id}')">切換</button>
-          </div>
-        `;
-      }).join('')
-    : `<div style="font-size:11px;color:var(--text-muted);margin-bottom:8px;">尚無其他已登入帳號</div>`;
-
-  openModal('🔄 切換帳號', `
-    <div style="margin-bottom:10px;">${itemsHtml}</div>
-    <div style="font-size:11px;color:var(--text-muted);margin-bottom:4px;">或輸入其他帳號 ID 與密碼登入</div>
-    <input id="switch-acc-id" class="field-input" maxlength="8" placeholder="帳號 ID" />
-    <input id="switch-acc-pwd" type="password" class="field-input" placeholder="密碼" />
-    <button class="primary-btn" onclick="loginOtherAccountFromModal()">登入此帳號</button>
-  `);
-}
-
-function switchToAccount(targetId) {
-  const rec = state.players[targetId];
-  if (!rec) { showToast('找不到該帳號紀錄'); return; }
-  clearRoomPublicChat(state.activeRoomId || 'r_official');
-  syncAllPlayerData();
-  hydrateSessionForAccount(targetId, rec, rec.password || '', false);
-  state.isAuthenticated = true;
-  if (!state.loggedInIds.includes(targetId)) state.loggedInIds.push(targetId);
-  syncAllPlayerData(); syncUserToLeaderboard();
-  renderAll(); saveState(true); closeModal();
-  showToast(`已切換至 ${state.user.nick} (${state.user.id})`);
-}
-
-async function loginOtherAccountFromModal() {
-  const id = document.getElementById('switch-acc-id').value.trim();
-  const pwd = document.getElementById('switch-acc-pwd').value.trim();
-  if (!id || !pwd) { showToast('請輸入帳號 ID 與密碼'); return; }
-  const rec = state.players[id] || await fetchPlayerFromCloud(id);
-  if (!rec) { showToast('查無此帳號'); return; }
-  if (rec.password && rec.password !== pwd) { showToast('密碼錯誤'); return; }
-  clearRoomPublicChat(state.activeRoomId || 'r_official');
-  syncAllPlayerData();
-  hydrateSessionForAccount(id, rec, pwd, false);
-  state.isAuthenticated = true;
-  if (!state.loggedInIds.includes(id)) state.loggedInIds.push(id);
-  syncAllPlayerData(); syncUserToLeaderboard();
-  renderAll(); saveState(true); closeModal();
-  showToast(`已登入 ${state.user.nick} (${state.user.id})`);
-}
-
-async function handleAvatarUpload(e) {
-  const file = e.target.files && e.target.files[0];
-  if (!file) return;
-  const imgData = await compressImageFile(file, 256, 0.78);
-  state.user.avatarImg = imgData;
-  syncMyMicsWithProfile();
-  renderProfile(); renderMics(); saveState(true);
-  if (document.getElementById('panel-homepage').classList.contains('active')) openPlayerHomepage(state.user.id);
-  showToast('頭像已更新並同步至麥位與個人主頁');
-}
-
-function openModal(title, bodyHtml) {
-  document.getElementById('modal-title').textContent = title;
-  document.getElementById('modal-body').innerHTML = bodyHtml;
-  document.getElementById('modal-mask').classList.add('show');
-}
+function openModal(title, html) { document.getElementById('modal-title').textContent = title; document.getElementById('modal-body').innerHTML = html; document.getElementById('modal-mask').classList.add('show'); }
 function closeModal() { document.getElementById('modal-mask').classList.remove('show'); }
 
 function renderAll() {
-  applyTheme();
-  updateSyncStatusBadge();
-  syncHallMenuVisibility();
-  renderProfile();
-  renderOnlineFriendsCard();
-  renderBlindboxes();
-  renderWheel();
-  renderLeaderboard();
-  renderHallCustomGames();
-  renderVoiceRoomTabView();
-  renderFriends();
-  renderGifts();
-  renderNobility();
-  renderShop();
-  renderJackpotMarquee();
-  if (isAdminAccount(state.user.id) && document.getElementById('panel-admin').classList.contains('active')) renderAdminPanel();
+  applyTheme(); renderProfile(); renderOnlineFriendsCard();
+  renderWheel(); renderHistory(); renderLeaderboard();
+  renderBlindboxes(); renderShop(); renderVoiceRoomTabView();
+  renderFriends(); renderGifts(); renderNobility();
+  renderCustomGamesInHall(); renderJackpotMarquee();
+  updateSyncStatusBadge(); renderUnreadBadges();
 }
 
-if (!state.isAuthenticated || !state.user.id) {
+renderAll();
+if (!state.isAuthenticated) {
   document.getElementById('auth-gate-screen').classList.remove('logged-in');
   document.getElementById('splash-screen').classList.remove('show');
 } else {
   document.getElementById('auth-gate-screen').classList.add('logged-in');
-  document.getElementById('splash-screen').classList.add('show');
+  if (getFirebaseRootUrl()) pullCloudOnce();
 }
-syncUserToLeaderboard();
-renderAll();
-if (getFirebaseRootUrl()) pullCloudOnce();
 </script>
 </body>
 </html>
