@@ -36,6 +36,7 @@
       min-height: 100vh;
     }
 
+    /* 跑馬燈 */
     .marquee-wrap {
       position: sticky;
       top: 0;
@@ -65,6 +66,7 @@
       color: #fef08a;
     }
 
+    /* 頂部導覽 */
     header {
       max-width: 1380px;
       margin: 12px auto 0;
@@ -142,6 +144,7 @@
     }
     button.small { padding: 5px 10px; font-size: 12px; border-radius: 9px; }
 
+    /* 主分頁 */
     .nav-tabs {
       max-width: 1380px;
       margin: 14px auto 0;
@@ -175,6 +178,11 @@
       display: grid;
       grid-template-columns: 1.35fr 1fr;
       gap: 16px;
+    }
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+      gap: 14px;
     }
     @media (max-width: 980px) {
       .grid-2 { grid-template-columns: 1fr; }
@@ -211,6 +219,7 @@
       outline: 1px solid var(--accent);
     }
 
+    /* 企鵝的麻吉轉盤 */
     .wheel-stage {
       display: grid;
       grid-template-columns: 1fr 1fr;
@@ -261,6 +270,7 @@
     .bet-slot .mult { font-size: 11px; color: var(--gold); }
     .bet-slot .my-bet { font-size: 11px; color: var(--green); margin-top: 2px; }
 
+    /* 語音房與麥位 */
     .mic-grid {
       display: grid;
       grid-template-columns: repeat(4, 1fr);
@@ -276,14 +286,22 @@
       border-radius: 14px;
       padding: 10px;
       text-align: center;
+      position: relative;
     }
     .mic-box.is-me {
       border-color: var(--green);
       box-shadow: 0 0 0 2px rgba(52, 211, 153, 0.35);
       background: rgba(16, 185, 129, 0.14);
     }
-    .mic-num { font-size: 11px; color: var(--muted); margin-bottom: 4px; }
-    .mic-avatar { font-size: 26px; margin: 2px 0; }
+    .mic-num {
+      font-size: 11px;
+      color: var(--muted);
+      margin-bottom: 4px;
+    }
+    .mic-avatar {
+      font-size: 26px;
+      margin: 2px 0;
+    }
     .mic-name {
       font-size: 12px;
       font-weight: 700;
@@ -326,7 +344,11 @@
       border-color: rgba(244, 114, 182, 0.55);
       background: rgba(244, 114, 182, 0.12);
     }
-    .chat-meta { font-size: 11px; color: var(--muted); margin-bottom: 2px; }
+    .chat-meta {
+      font-size: 11px;
+      color: var(--muted);
+      margin-bottom: 2px;
+    }
 
     .list-item {
       background: var(--bg-card-2);
@@ -339,6 +361,7 @@
       gap: 10px;
       margin-bottom: 8px;
     }
+
     .badge-tag {
       display: inline-block;
       padding: 2px 8px;
@@ -349,6 +372,7 @@
       border: 1px solid rgba(56, 189, 248, 0.35);
     }
 
+    /* 登入彈窗 */
     .modal-backdrop {
       position: fixed;
       inset: 0;
@@ -375,6 +399,7 @@
   </style>
 </head>
 <body>
+  <!-- 全服跑馬燈 -->
   <div class="marquee-wrap">
     <span class="marquee-badge">🌊 全服跑馬燈</span>
     <div id="marqueeText" class="marquee-box">歡迎來到「企鵝的麻吉」唯美海洋語音交友與樂園！</div>
@@ -386,7 +411,7 @@
       <div class="brand-logo">🐧</div>
       <div>
         <h1>企鵝的麻吉</h1>
-        <small>唯美海洋語音交友與樂園 · 獨立路徑同步版</small>
+        <small>唯美海洋語音交友與樂園 · 即時同步版</small>
       </div>
     </div>
     <div class="top-actions">
@@ -409,6 +434,7 @@
   </nav>
 
   <main>
+    <!-- 分頁 1：麻吉大廳 & 轉盤 -->
     <section id="tab-lobby" class="page active">
       <div class="grid-2">
         <div class="card">
@@ -419,7 +445,7 @@
             </span>
           </h2>
           <p class="muted" style="margin-top:0;">
-            每天凌晨 <strong>00:00</strong> 自動更新「企鵝的麻吉」輪次（目前日期：<span id="todayDateLabel">-</span>，獨立路徑 <code>/daily_round</code>）。
+            每天凌晨 <strong>00:00</strong> 自動更新「企鵝的麻吉」輪次（目前日期：<span id="todayDateLabel">-</span>）。點擊下方海洋生物籌碼下注，上排🦐與下排👑支援特殊全中判定！
           </p>
 
           <div class="wheel-stage">
@@ -472,6 +498,7 @@
       </div>
     </section>
 
+    <!-- 分頁 2：語音房 & 公屏 -->
     <section id="tab-voice" class="page">
       <div class="grid-2">
         <div class="card">
@@ -495,7 +522,7 @@
 
           <div id="micGrid" class="mic-grid"></div>
 
-          <h3>💬 房內公屏（獨立路徑 <code>/room_chats/{roomId}</code>，進房自動清除進房前紀錄）</h3>
+          <h3>💬 房內公屏（每次進入語音房自動清除進房前紀錄）</h3>
           <div id="roomChatBox" class="chat-box"></div>
           <div class="row" style="margin-bottom:8px;">
             <button class="small secondary sticker-btn" data-sticker="🐧💖">🐧💖</button>
@@ -528,6 +555,7 @@
       </div>
     </section>
 
+    <!-- 分頁 3：好友私聊 & 親密關係 -->
     <section id="tab-social" class="page">
       <div class="grid-2">
         <div class="card">
@@ -583,6 +611,7 @@
       </div>
     </section>
 
+    <!-- 分頁 4：盲盒背包 & 爵位商店 -->
     <section id="tab-bag" class="page">
       <div class="grid-2">
         <div class="card">
@@ -607,6 +636,7 @@
       </div>
     </section>
 
+    <!-- 分頁 5：主題 & 帳號設定 -->
     <section id="tab-theme" class="page">
       <div class="grid-2">
         <div class="card">
@@ -629,6 +659,7 @@
     </section>
   </main>
 
+  <!-- 登入 / 註冊 Modal -->
   <div id="authModal" class="modal-backdrop">
     <div class="modal-card">
       <h2 style="margin-top:0;">🐧 登入 / 註冊企鵝的麻吉</h2>
@@ -648,30 +679,7 @@
   <script>
     const STORAGE_KEY = "penguin_club_v18_state";
     const CHANNEL_NAME = "penguin_club_v18_channel";
-    const FB_ROOT = "https://penguin-club-v18-default-rtdb.firebaseio.com/penguin_club_v18";
-
-    /* 獨立 Firebase 路徑 helper */
-    const fbPaths = {
-      dailyRound: () => `${FB_ROOT}/daily_round.json`,
-      roomMics: (roomId) => `${FB_ROOT}/room_mics/${encodeURIComponent(roomId)}.json`,
-      roomMicSlot: (roomId, idx) => `${FB_ROOT}/room_mics/${encodeURIComponent(roomId)}/slot_${idx}.json`,
-      roomChats: (roomId) => `${FB_ROOT}/room_chats/${encodeURIComponent(roomId)}.json`,
-      roomChatItem: (roomId, msgId) => `${FB_ROOT}/room_chats/${encodeURIComponent(roomId)}/${encodeURIComponent(msgId)}.json`,
-      roomsMeta: () => `${FB_ROOT}/rooms_meta.json`,
-      accounts: () => `${FB_ROOT}/accounts.json`
-    };
-
-    function fbPut(url, data) {
-      return fetch(url, {
-        method: "PUT",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(data)
-      }).catch(() => {});
-    }
-
-    function fbGet(url) {
-      return fetch(url).then((r) => (r.ok ? r.json() : null)).catch(() => null);
-    }
+    const FB_URL = "https://penguin-club-v18-default-rtdb.firebaseio.com/penguin_club_v18.json";
 
     const WHEEL_ITEMS = [
       { id: "shrimp", name: "小蝦米", emoji: "🦐", mult: 2, row: "top" },
@@ -728,12 +736,9 @@
     function createInitialState() {
       const todayKey = getTodayKey();
       return {
-        dailyRound: {
-          lastDailyDate: todayKey,
-          dailyRoundCounter: 1,
-          countdown: 15,
-          updatedAt: Date.now()
-        },
+        lastDailyDate: todayKey,
+        dailyRoundCounter: 1,
+        countdown: 15,
         themeId: "galaxy",
         chatBgId: "ocean",
         currentUser: null,
@@ -747,18 +752,9 @@
         lastBets: {},
         wheelHistory: [],
         rooms: [
-          { id: "room-1", name: "深海星光語音房", password: "", notice: "公告：歡迎來到企鵝的麻吉語音房，一起聊天轉盤吧！" },
-          { id: "room-2", name: "人魚晚安電台", password: "", notice: "公告：輕聲細語、溫暖陪伴每一夜。" }
+          { id: "room-1", name: "深海星光語音房", password: "", notice: "公告：歡迎來到企鵝的麻吉語音房，一起聊天轉盤吧！", mics: Array(8).fill(null), chats: [] },
+          { id: "room-2", name: "人魚晚安電台", password: "", notice: "公告：輕聲細語、溫暖陪伴每一夜。", mics: Array(8).fill(null), chats: [] }
         ],
-        /* 獨立公屏聊天與麥位狀態快取（依 roomId 分開） */
-        roomMics: {
-          "room-1": Array(8).fill(null),
-          "room-2": Array(8).fill(null)
-        },
-        roomChats: {
-          "room-1": [],
-          "room-2": []
-        },
         currentRoomId: "room-1",
         favRooms: ["room-1"],
         micAudioOn: false,
@@ -779,18 +775,6 @@
     let currentMarqueeMsg = "";
     const bc = typeof BroadcastChannel !== "undefined" ? new BroadcastChannel(CHANNEL_NAME) : null;
 
-    function ensureRoomContainers(roomId) {
-      if (!Array.isArray(state.roomMics[roomId]) || state.roomMics[roomId].length !== 8) {
-        state.roomMics[roomId] = Array(8).fill(null);
-      }
-      if (!Array.isArray(state.roomChats[roomId])) {
-        state.roomChats[roomId] = [];
-      }
-      if (!state.dailyRound) {
-        state.dailyRound = { lastDailyDate: getTodayKey(), dailyRoundCounter: 1, countdown: 15, updatedAt: Date.now() };
-      }
-    }
-
     function loadState() {
       try {
         const raw = localStorage.getItem(STORAGE_KEY);
@@ -800,160 +784,71 @@
           return {
             ...base,
             ...parsed,
-            dailyRound: { ...base.dailyRound, ...(parsed.dailyRound || {}) },
             accounts: { ...base.accounts, ...(parsed.accounts || {}) },
-            rooms: Array.isArray(parsed.rooms) && parsed.rooms.length ? parsed.rooms : base.rooms,
-            roomMics: { ...base.roomMics, ...(parsed.roomMics || {}) },
-            roomChats: { ...base.roomChats, ...(parsed.roomChats || {}) }
+            rooms: Array.isArray(parsed.rooms) && parsed.rooms.length ? parsed.rooms : base.rooms
           };
         }
       } catch (e) {}
       return createInitialState();
     }
 
-    function saveLocalOnly() {
+    function saveState(broadcast = true) {
       state.updatedAt = Date.now();
       try {
         localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
       } catch (e) {}
-    }
-
-    /* 1. 獨立同步：每日輪次 */
-    function syncDailyRound(broadcast = true) {
-      state.dailyRound.updatedAt = Date.now();
-      saveLocalOnly();
-      fbPut(fbPaths.dailyRound(), state.dailyRound);
       if (broadcast && bc) {
-        bc.postMessage({ type: "DAILY_ROUND_SYNC", dailyRound: state.dailyRound });
+        bc.postMessage({ type: "STATE_SYNC", state });
       }
+      syncCloudDebounced();
     }
 
-    /* 2. 獨立同步：單一麥位狀態 */
-    function syncMicSlot(roomId, micIndex, slotData, broadcast = true) {
-      ensureRoomContainers(roomId);
-      state.roomMics[roomId][micIndex] = slotData;
-      saveLocalOnly();
-      fbPut(fbPaths.roomMicSlot(roomId, micIndex), slotData);
-      if (broadcast && bc) {
-        bc.postMessage({ type: "MIC_SLOT_SYNC", roomId, micIndex, slotData });
-      }
+    let cloudTimer = null;
+    function syncCloudDebounced() {
+      clearTimeout(cloudTimer);
+      cloudTimer = setTimeout(() => {
+        fetch(FB_URL, {
+          method: "PUT",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(state)
+        }).catch(() => {});
+      }, 450);
     }
 
-    /* 3. 獨立同步：單則公屏聊天訊息 */
-    function syncChatMessage(roomId, msgObj, broadcast = true) {
-      ensureRoomContainers(roomId);
-      state.roomChats[roomId].push(msgObj);
-      saveLocalOnly();
-      fbPut(fbPaths.roomChatItem(roomId, msgObj.id), msgObj);
-      if (broadcast && bc) {
-        bc.postMessage({ type: "CHAT_MSG_SYNC", roomId, msgObj });
-      }
+    function pullCloudOnce() {
+      fetch(FB_URL)
+        .then((r) => (r.ok ? r.json() : null))
+        .then((remote) => {
+          if (remote && remote.updatedAt && remote.updatedAt > state.updatedAt) {
+            state = { ...createInitialState(), ...remote };
+            checkDailyRoundRollover(false);
+            renderAll();
+          }
+        })
+        .catch(() => {});
     }
 
-    /* 其他非高頻狀態（帳號、房間清單、設定） */
-    function saveState(broadcast = true) {
-      saveLocalOnly();
-      fbPut(fbPaths.roomsMeta(), state.rooms);
-      fbPut(fbPaths.accounts(), state.accounts);
-      if (broadcast && bc) {
-        bc.postMessage({
-          type: "META_SYNC",
-          rooms: state.rooms,
-          accounts: state.accounts,
-          dailyRound: state.dailyRound
-        });
-      }
-    }
-
-    /* 跨分頁即時接收獨立事件，避免整包覆蓋 */
     if (bc) {
       bc.onmessage = (ev) => {
-        const data = ev.data;
-        if (!data) return;
-
-        if (data.type === "DAILY_ROUND_SYNC" && data.dailyRound) {
-          if ((data.dailyRound.updatedAt || 0) >= (state.dailyRound.updatedAt || 0)) {
-            state.dailyRound = data.dailyRound;
-            saveLocalOnly();
-            renderHeader();
-            renderLobbyPage();
+        if (ev.data && ev.data.type === "STATE_SYNC" && ev.data.state) {
+          if (ev.data.state.updatedAt >= state.updatedAt) {
+            state = { ...createInitialState(), ...ev.data.state };
+            renderAll();
           }
-        } else if (data.type === "MIC_SLOT_SYNC" && data.roomId) {
-          ensureRoomContainers(data.roomId);
-          state.roomMics[data.roomId][data.micIndex] = data.slotData || null;
-          saveLocalOnly();
-          if (data.roomId === getCurrentRoom().id) renderVoicePage();
-        } else if (data.type === "CHAT_MSG_SYNC" && data.roomId && data.msgObj) {
-          ensureRoomContainers(data.roomId);
-          const exists = state.roomChats[data.roomId].some((m) => m.id === data.msgObj.id);
-          if (!exists) {
-            state.roomChats[data.roomId].push(data.msgObj);
-            saveLocalOnly();
-            if (data.roomId === getCurrentRoom().id) renderVoicePage();
-          }
-        } else if (data.type === "META_SYNC") {
-          if (Array.isArray(data.rooms) && data.rooms.length) state.rooms = data.rooms;
-          if (data.accounts) state.accounts = { ...state.accounts, ...data.accounts };
-          if (data.dailyRound && (data.dailyRound.updatedAt || 0) >= (state.dailyRound.updatedAt || 0)) {
-            state.dailyRound = data.dailyRound;
-          }
-          saveLocalOnly();
-          renderAll();
         }
       };
     }
 
-    /* 分別從各自獨立路徑拉取最新資料 */
-    function pullIndependentCloudData() {
-      const curRoomId = getCurrentRoom().id;
-      ensureRoomContainers(curRoomId);
-
-      fbGet(fbPaths.dailyRound()).then((remoteRound) => {
-        if (remoteRound && (remoteRound.updatedAt || 0) > (state.dailyRound.updatedAt || 0)) {
-          state.dailyRound = { ...state.dailyRound, ...remoteRound };
-          checkDailyRoundRollover(false);
-          saveLocalOnly();
-          renderHeader();
-          renderLobbyPage();
-        }
-      });
-
-      fbGet(fbPaths.roomMics(curRoomId)).then((remoteMics) => {
-        if (remoteMics && typeof remoteMics === "object") {
-          const nextMics = Array(8).fill(null);
-          for (let i = 0; i < 8; i++) {
-            nextMics[i] = remoteMics[`slot_${i}`] || null;
-          }
-          state.roomMics[curRoomId] = nextMics;
-          saveLocalOnly();
-          renderVoicePage();
-        }
-      });
-
-      fbGet(fbPaths.roomChats(curRoomId)).then((remoteChats) => {
-        if (remoteChats && typeof remoteChats === "object") {
-          const list = Object.values(remoteChats).filter(Boolean);
-          list.sort((a, b) => (a.ts || 0) - (b.ts || 0));
-          const curIds = new Set(state.roomChats[curRoomId].map((m) => m.id));
-          list.forEach((m) => {
-            if (!curIds.has(m.id)) state.roomChats[curRoomId].push(m);
-          });
-          saveLocalOnly();
-          renderVoicePage();
-        }
-      });
-    }
-
-    /* 功能 3：企鵝的麻吉 每天凌晨 00:00 自動更新輪次（獨立 /daily_round 路徑） */
-    function checkDailyRoundRollover(shouldSync = true) {
+    /* 功能 3：企鵝的麻吉 每天凌晨 12:00 (00:00) 更新輪次 */
+    function checkDailyRoundRollover(shouldSave = true) {
       const todayKey = getTodayKey();
-      if (state.dailyRound.lastDailyDate !== todayKey) {
-        state.dailyRound.lastDailyDate = todayKey;
-        state.dailyRound.dailyRoundCounter = 1;
-        state.dailyRound.countdown = 15;
+      if (state.lastDailyDate !== todayKey) {
+        state.lastDailyDate = todayKey;
+        state.dailyRoundCounter = 1;
+        state.countdown = 15;
         state.currentBets = {};
         pushMarquee(`🌅 企鵝的麻吉已更新至新的一天（${todayKey}），每日輪次重置為第 1 輪！`);
-        if (shouldSync) syncDailyRound(true);
+        if (shouldSave) saveState(true);
       }
     }
 
@@ -1010,7 +905,12 @@
         room = state.rooms[0];
         state.currentRoomId = room.id;
       }
-      ensureRoomContainers(room.id);
+      if (!Array.isArray(room.mics) || room.mics.length !== 8) {
+        room.mics = Array(8).fill(null);
+      }
+      if (!Array.isArray(room.chats)) {
+        room.chats = [];
+      }
       return room;
     }
 
@@ -1027,51 +927,49 @@
         }
       }
       state.currentRoomId = target.id;
-      ensureRoomContainers(target.id);
-      state.roomChats[target.id] = []; // 每次進入語音房自動清空進房以前的公屏紀錄
-      saveLocalOnly();
+      target.chats = []; // 進入語音房時自動清空進房以前的公屏紀錄
+      if (!Array.isArray(target.mics) || target.mics.length !== 8) {
+        target.mics = Array(8).fill(null);
+      }
+      saveState(true);
       renderVoicePage();
-      pullIndependentCloudData();
     }
 
-    /* 功能 1：自己上麥獨立同步至 /room_mics/{roomId}/slot_{idx} */
+    /* 功能 1：我依舊看不到自己上麥（強化上麥寫入、同步與自身麥位顯示） */
     function takeMic(micIndex) {
       const me = requireLogin();
       if (!me) return;
       const room = getCurrentRoom();
-      const mics = state.roomMics[room.id];
 
-      // 若已在其他麥位，先清空該麥位
-      mics.forEach((slot, idx) => {
-        if (slot && slot.userId === me.id && idx !== micIndex) {
-          syncMicSlot(room.id, idx, null, true);
-        }
-      });
+      // 先移除自己在其他麥位的佔用，確保同一時間只佔用一個麥位
+      room.mics = room.mics.map((slot) => (slot && slot.userId === me.id ? null : slot));
 
-      const occupied = mics[micIndex];
+      const occupied = room.mics[micIndex];
       if (occupied && occupied.userId !== me.id) {
-        alert(`${micIndex + 1} 號麥位目前由「${occupied.nickname}」使用中！`);
+        alert(` ${micIndex + 1} 號麥位目前由「${occupied.nickname}」使用中！`);
         return;
       }
 
-      const nextSlot = {
+      room.mics[micIndex] = {
         userId: me.id,
         nickname: me.nickname,
         noble: me.noble,
         micOn: state.micAudioOn,
         updatedAt: Date.now()
       };
-      syncMicSlot(room.id, micIndex, nextSlot, true);
 
-      const joinMsg = {
+      // 同步回 state.rooms
+      state.rooms = state.rooms.map((r) => (r.id === room.id ? room : r));
+
+      room.chats.push({
         id: "sys-" + Date.now() + "-" + Math.random().toString(36).slice(2, 6),
-        ts: Date.now(),
         sender: "系統提示",
         text: `🎙️ ${me.nickname}（ID:${me.id}）登上 ${micIndex + 1} 號麥位！`,
         time: new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }),
         bubbleClass: ""
-      };
-      syncChatMessage(room.id, joinMsg, true);
+      });
+
+      saveState(true);
       renderVoicePage();
     }
 
@@ -1079,17 +977,14 @@
       const me = requireLogin();
       if (!me) return;
       const room = getCurrentRoom();
-      const mics = state.roomMics[room.id];
-      mics.forEach((slot, idx) => {
-        if (slot && slot.userId === me.id) {
-          syncMicSlot(room.id, idx, null, true);
-        }
-      });
+      room.mics = room.mics.map((slot) => (slot && slot.userId === me.id ? null : slot));
       state.micAudioOn = false;
-      saveLocalOnly();
+      state.rooms = state.rooms.map((r) => (r.id === room.id ? room : r));
+      saveState(true);
       renderVoicePage();
     }
 
+    /* 轉盤邏輯 */
     function runWheelSpin() {
       checkDailyRoundRollover(false);
       const resultItem = WHEEL_ITEMS[Math.floor(Math.random() * WHEEL_ITEMS.length)];
@@ -1106,8 +1001,11 @@
         let totalWin = 0;
         let specialMsg = "";
 
-        if (resultItem.id === "shrimp") specialMsg = "🦐 上排蝦米特殊全中加成！";
-        else if (resultItem.id === "king") specialMsg = "👑 下排霸主特殊全中加成！";
+        if (resultItem.id === "shrimp") {
+          specialMsg = "🦐 上排蝦米特殊全中加成！";
+        } else if (resultItem.id === "king") {
+          specialMsg = "👑 下排霸主特殊全中加成！";
+        }
 
         if (me) {
           for (const [itemId, amt] of Object.entries(state.currentBets)) {
@@ -1116,9 +1014,17 @@
             const targetObj = WHEEL_ITEMS.find((x) => x.id === itemId);
             if (!targetObj) continue;
 
-            if (itemId === resultItem.id) totalWin += betAmt * targetObj.mult;
-            if (resultItem.id === "shrimp" && targetObj.row === "top" && itemId !== "shrimp") totalWin += betAmt;
-            if (resultItem.id === "king" && targetObj.row === "bottom" && itemId !== "king") totalWin += Math.floor(betAmt * 1.5);
+            if (itemId === resultItem.id) {
+              totalWin += betAmt * targetObj.mult;
+            }
+            // 上排蝦米特殊判定：開出蝦米時，上排所有項目額外獲得 1 倍返還
+            if (resultItem.id === "shrimp" && targetObj.row === "top" && itemId !== "shrimp") {
+              totalWin += betAmt;
+            }
+            // 下排霸主特殊判定：開出霸主時，下排所有項目額外獲得 1.5 倍返還
+            if (resultItem.id === "king" && targetObj.row === "bottom" && itemId !== "king") {
+              totalWin += Math.floor(betAmt * 1.5);
+            }
           }
 
           if (totalWin > 0) {
@@ -1136,8 +1042,8 @@
         document.getElementById("wheelSpecialNote").textContent = specialMsg;
 
         state.wheelHistory.unshift({
-          date: state.dailyRound.lastDailyDate,
-          round: state.dailyRound.dailyRoundCounter,
+          date: state.lastDailyDate,
+          round: state.dailyRoundCounter,
           emoji: resultItem.emoji,
           name: resultItem.name,
           mult: resultItem.mult,
@@ -1149,15 +1055,15 @@
           state.lastBets = { ...state.currentBets };
         }
         state.currentBets = {};
-        state.dailyRound.dailyRoundCounter += 1;
-        state.dailyRound.countdown = 15;
+        state.dailyRoundCounter += 1;
+        state.countdown = 15;
 
         saveState(true);
-        syncDailyRound(true);
         renderAll();
       }, 650);
     }
 
+    /* 渲染區 */
     function applyTheme() {
       const t = THEMES.find((x) => x.id === state.themeId) || THEMES[0];
       document.documentElement.style.setProperty("--bg-main", t.bg);
@@ -1171,10 +1077,10 @@
 
     function renderHeader() {
       const me = getMe();
-      document.getElementById("dailyRoundBadge").textContent = `📅 ${state.dailyRound.lastDailyDate} · 第 ${state.dailyRound.dailyRoundCounter} 輪`;
-      document.getElementById("roundDailyNum").textContent = state.dailyRound.dailyRoundCounter;
-      document.getElementById("todayDateLabel").textContent = state.dailyRound.lastDailyDate;
-      document.getElementById("wheelCountdown").textContent = state.dailyRound.countdown;
+      document.getElementById("dailyRoundBadge").textContent = `📅 ${state.lastDailyDate} · 第 ${state.dailyRoundCounter} 輪`;
+      document.getElementById("roundDailyNum").textContent = state.dailyRoundCounter;
+      document.getElementById("todayDateLabel").textContent = state.lastDailyDate;
+      document.getElementById("wheelCountdown").textContent = state.countdown;
 
       if (me) {
         document.getElementById("hdrUser").textContent = me.nickname;
@@ -1234,17 +1140,19 @@
       document.getElementById("myTotalBet").textContent = sumBet.toLocaleString();
 
       const histEl = document.getElementById("wheelHistoryList");
-      histEl.innerHTML = state.wheelHistory.length
-        ? state.wheelHistory
-            .map(
-              (h) => `
+      if (!state.wheelHistory.length) {
+        histEl.innerHTML = `<div class="empty-tip">尚無往輪開獎紀錄</div>`;
+      } else {
+        histEl.innerHTML = state.wheelHistory
+          .map(
+            (h) => `
           <div class="list-item">
             <span>${h.date} · 第 ${h.round} 輪 → <strong>${h.emoji} ${h.name} (${h.mult}x)</strong></span>
             <span class="badge-tag">${h.win > 0 ? "+" + h.win.toLocaleString() + " 籌碼" : "未中獎"}</span>
           </div>`
-            )
-            .join("")
-        : `<div class="empty-tip">尚無往輪開獎紀錄</div>`;
+          )
+          .join("");
+      }
 
       const lbEl = document.getElementById("leaderboardList");
       const sorted = Object.values(state.accounts)
@@ -1264,8 +1172,6 @@
     function renderVoicePage() {
       const room = getCurrentRoom();
       const me = getMe();
-      const mics = state.roomMics[room.id] || Array(8).fill(null);
-      const chats = state.roomChats[room.id] || [];
 
       document.getElementById("curRoomName").textContent = room.name;
       document.getElementById("curRoomTag").textContent = room.password ? "🔒 私人房" : "🌐 公開房";
@@ -1275,13 +1181,13 @@
       document.getElementById("btnToggleFavRoom").textContent = isFav ? "★ 已收藏" : "⭐ 收藏房間";
       document.getElementById("btnToggleMicAudio").textContent = state.micAudioOn ? "🎤 開麥狀態：開啟" : "🎤 開麥狀態：關閉";
 
-      const myMicIdx = me ? mics.findIndex((m) => m && m.userId === me.id) : -1;
+      const myMicIdx = me ? room.mics.findIndex((m) => m && m.userId === me.id) : -1;
       document.getElementById("myMicBadge").textContent =
         myMicIdx >= 0 ? `目前麥位：${myMicIdx + 1} 號麥（麥上）` : "目前麥位：未上麥";
 
       const micGrid = document.getElementById("micGrid");
       micGrid.innerHTML = "";
-      mics.forEach((slot, idx) => {
+      room.mics.forEach((slot, idx) => {
         const isMe = !!(me && slot && slot.userId === me.id);
         const box = document.createElement("div");
         box.className = "mic-box" + (isMe ? " is-me" : "");
@@ -1306,10 +1212,10 @@
       });
 
       const chatBox = document.getElementById("roomChatBox");
-      if (!chats.length) {
+      if (!room.chats.length) {
         chatBox.innerHTML = `<div class="empty-tip">公屏已為您清空進房前紀錄，快發送第一則訊息吧！</div>`;
       } else {
-        chatBox.innerHTML = chats
+        chatBox.innerHTML = room.chats
           .map(
             (c) => `
           <div class="chat-msg ${c.bubbleClass || ""}">
@@ -1370,8 +1276,12 @@
             .join("")
         : `<option value="">尚無好友</option>`;
 
-      if (!activeFriendId && friendIds.length) activeFriendId = friendIds[0];
-      if (activeFriendId && friendIds.includes(activeFriendId)) sel.value = activeFriendId;
+      if (!activeFriendId && friendIds.length) {
+        activeFriendId = friendIds[0];
+      }
+      if (activeFriendId && friendIds.includes(activeFriendId)) {
+        sel.value = activeFriendId;
+      }
 
       const targetId = sel.value;
       const isMuted = !!(me && Array.isArray(me.mutedFriends) && me.mutedFriends.includes(targetId));
@@ -1493,7 +1403,7 @@
       const me = getMe();
       document.getElementById("editNickname").value = me ? me.nickname : "";
       document.getElementById("accountDebugInfo").textContent = me
-        ? `目前登入帳號：${me.id}｜最後更新日期：${state.dailyRound.lastDailyDate}｜麻吉輪次：第 ${state.dailyRound.dailyRoundCounter} 輪`
+        ? `目前登入帳號：${me.id}｜最後更新日期：${state.lastDailyDate}｜麻吉輪次：第 ${state.dailyRoundCounter} 輪`
         : "尚未登入任何帳號。";
     }
 
@@ -1529,18 +1439,13 @@
       }
 
       const room = getCurrentRoom();
-      syncChatMessage(
-        room.id,
-        {
-          id: "gift-" + Date.now() + "-" + Math.random().toString(36).slice(2, 6),
-          ts: Date.now(),
-          sender: "禮物播報",
-          text: `🎁 ${me.nickname} 送給 ${target.nickname} 價值 ${amount.toLocaleString()} 鑽石的禮物！`,
-          time: new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }),
-          bubbleClass: amount >= 500000 ? "bubble-gold" : ""
-        },
-        true
-      );
+      room.chats.push({
+        id: "gift-" + Date.now(),
+        sender: "禮物播報",
+        text: `🎁 ${me.nickname} 送給 ${target.nickname} 價值 ${amount.toLocaleString()} 鑽石的禮物！`,
+        time: new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }),
+        bubbleClass: amount >= 500000 ? "bubble-gold" : ""
+      });
 
       saveState(true);
       renderAll();
@@ -1554,6 +1459,7 @@
         .replace(/"/g, "&quot;");
     }
 
+    /* 事件綁定 */
     document.querySelectorAll(".tab-btn").forEach((btn) => {
       btn.onclick = () => {
         document.querySelectorAll(".tab-btn").forEach((b) => b.classList.remove("active"));
@@ -1563,12 +1469,11 @@
         document.getElementById("tab-" + targetTab).classList.add("active");
 
         if (targetTab === "voice") {
+          // 切入語音房頁籤時亦自動清理進房以前的公屏紀錄
           const r = getCurrentRoom();
-          ensureRoomContainers(r.id);
-          state.roomChats[r.id] = []; // 切入語音房自動清空進房前公屏紀錄
-          saveLocalOnly();
+          r.chats = [];
+          saveState(true);
           renderVoicePage();
-          pullIndependentCloudData();
         }
       };
     });
@@ -1689,7 +1594,7 @@
       } else {
         state.favRooms.push(r.id);
       }
-      saveLocalOnly();
+      saveState(true);
       renderVoicePage();
     };
 
@@ -1698,12 +1603,8 @@
       if (!me) return;
       state.micAudioOn = !state.micAudioOn;
       const room = getCurrentRoom();
-      const mics = state.roomMics[room.id];
-      mics.forEach((slot, idx) => {
-        if (slot && slot.userId === me.id) {
-          syncMicSlot(room.id, idx, { ...slot, micOn: state.micAudioOn, updatedAt: Date.now() }, true);
-        }
-      });
+      room.mics = room.mics.map((slot) => (slot && slot.userId === me.id ? { ...slot, micOn: state.micAudioOn } : slot));
+      saveState(true);
       renderVoicePage();
     };
 
@@ -1725,15 +1626,14 @@
       const clean = (text || "").trim();
       if (!clean) return;
       const room = getCurrentRoom();
-      const msgObj = {
+      room.chats.push({
         id: "msg-" + Date.now() + "-" + Math.random().toString(36).slice(2, 6),
-        ts: Date.now(),
         sender: `${me.nickname} (${me.noble || "平民"})`,
         text: clean,
         time: new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }),
         bubbleClass: me.equippedBubble || ""
-      };
-      syncChatMessage(room.id, msgObj, true);
+      });
+      saveState(true);
       renderVoicePage();
     }
 
@@ -1767,12 +1667,12 @@
         id: newId,
         name,
         password: pwd,
-        notice: `公告：由 ${me.nickname} 建立的語音房。`
+        notice: `公告：由 ${me.nickname} 建立的語音房。`,
+        mics: Array(8).fill(null),
+        chats: []
       });
-      ensureRoomContainers(newId);
       document.getElementById("newRoomName").value = "";
       document.getElementById("newRoomPwd").value = "";
-      saveState(true);
       enterVoiceRoom(newId, pwd);
     };
 
@@ -1785,7 +1685,9 @@
         return;
       }
       state.friends[me.id] = state.friends[me.id] || [];
-      if (!state.friends[me.id].includes(fid)) state.friends[me.id].push(fid);
+      if (!state.friends[me.id].includes(fid)) {
+        state.friends[me.id].push(fid);
+      }
       activeFriendId = fid;
       document.getElementById("addFriendId").value = "";
       saveState(true);
@@ -1800,7 +1702,7 @@
         (state.directMessages[pairKey] || []).forEach((m) => {
           if (m.fromId !== me.id) m.read = true;
         });
-        saveLocalOnly();
+        saveState(true);
       }
       renderSocialPage();
     };
@@ -1837,7 +1739,7 @@
         read: false
       });
       inp.value = "";
-      saveLocalOnly();
+      saveState(true);
       renderSocialPage();
     };
 
@@ -1892,42 +1794,32 @@
       const nn = document.getElementById("editNickname").value.trim();
       if (!nn) return;
       me.nickname = nn;
-      Object.entries(state.roomMics).forEach(([rId, mics]) => {
-        mics.forEach((m, idx) => {
-          if (m && m.userId === me.id) {
-            syncMicSlot(rId, idx, { ...m, nickname: nn, updatedAt: Date.now() }, true);
-          }
-        });
+      state.rooms.forEach((r) => {
+        r.mics = r.mics.map((m) => (m && m.userId === me.id ? { ...m, nickname: nn } : m));
       });
       saveState(true);
       renderAll();
     };
 
+    /* 主計時器：每秒倒數 + 偵測每天凌晨 00:00 更新輪次 */
     setInterval(() => {
       checkDailyRoundRollover(true);
-      state.dailyRound.countdown -= 1;
-      if (state.dailyRound.countdown <= 0) {
-        state.dailyRound.countdown = 15;
+      state.countdown -= 1;
+      if (state.countdown <= 0) {
+        state.countdown = 15;
         runWheelSpin();
       } else {
-        document.getElementById("wheelCountdown").textContent = state.dailyRound.countdown;
-        syncDailyRound(true);
+        document.getElementById("wheelCountdown").textContent = state.countdown;
       }
     }, 1000);
 
-    // 定期拉取語音房獨立麥位與公屏路徑
-    setInterval(() => {
-      if (document.getElementById("tab-voice").classList.contains("active")) {
-        pullIndependentCloudData();
-      }
-    }, 3000);
-
+    // 初始進房清空公屏舊紀錄與檢查每日輪次
     checkDailyRoundRollover(false);
     const initRoom = getCurrentRoom();
-    state.roomChats[initRoom.id] = [];
-    saveLocalOnly();
+    initRoom.chats = [];
+    saveState(false);
     renderAll();
-    pullIndependentCloudData();
+    pullCloudOnce();
   </script>
 </body>
 </html>
